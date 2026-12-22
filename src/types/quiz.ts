@@ -1,0 +1,38 @@
+export type QuizMode = 'mixed' | 'naming' | 'diff';
+export type QuizCount = 5 | 10 | 'all';
+export type CompareViewMode = 'toggle' | 'slider' | 'stacked' | 'side-by-side';
+
+export interface QuizOption {
+  id: string;
+  ja: string;
+  en: string;
+  diffNote?: string;
+}
+
+export interface QuizPhrase {
+  ja: string;
+  en: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  kind: 'naming' | 'diff';
+  category: string;
+  prompt: string;
+  hint?: string;
+  correctOptionId: string;
+  options: [QuizOption, QuizOption, QuizOption, QuizOption];
+  explanation: string;
+  phrases: QuizPhrase[];
+}
+
+export interface SessionAnswer {
+  question: QuizQuestion;
+  selectedOptionId: string;
+  isCorrect: boolean;
+}
+
+export interface QuizPreferences {
+  mode: QuizMode;
+  count: QuizCount;
+}

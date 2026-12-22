@@ -1,0 +1,166 @@
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import type { QuizCount, QuizMode } from '../types/quiz';
+import { DiffPreview } from './previews/DiffPreview';
+
+interface StartScreenProps {
+  mode: QuizMode;
+  count: QuizCount;
+  totalNaming: number;
+  totalDiff: number;
+  onModeChange: (mode: QuizMode) => void;
+  onCountChange: (count: QuizCount) => void;
+  onStart: () => void;
+}
+
+export function StartScreen({
+  mode,
+  count,
+  totalNaming,
+  totalDiff,
+  onModeChange,
+  onCountChange,
+  onStart,
+}: StartScreenProps) {
+  const [demoAfter, setDemoAfter] = useState(true);
+  const poolSize =
+    mode === 'naming' ? totalNaming : mode === 'diff' ? totalDiff : totalNaming + totalDiff;
+
+  return (
+    <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left: Copy + Controls */}
+        <section className="lg:col-span-6 space-y-6">
+          <div className="space-y-3">
+            <p className="text-xs font-medium text-slate-500">
+              UI語彙 · 指示表現 · 全{totalNaming + totalDiff}問
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
+              このUIを、言葉で言い当てる4択クイズ
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-prose">
+              ライブ描画されたUIコンポーネントの名前と、Before/Afterの修正指示を日英の語彙セットでテンポよく確認できます。
+            </p>
+          </div>
+
+          <div className="space-y-5 pt-2">
+            {/* Mode selection */}
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-slate-700">出題モード</div>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { key: 'mixed', label: 'ミックス', sub: `${totalNaming + totalDiff}問` },
+                    { key: 'naming', label: '名前当て', sub: `${totalNaming}問` },
+                    { key: 'diff', label: 'Before/After', sub: `${totalDiff}問` },
+                  ] as const
+                ).map((item) => {
+                  const active = mode === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => onModeChange(item.key)}
+                      className={`min-h-[56px] px-2.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-sky-50 border-sky-500 text-sky-900 ring-1 ring-sky-200'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="text-xs sm:text-sm font-semibold whitespace-nowrap">{item.label}</div>
+                      <div className="text-[11px] text-slate-500 tabular-nums mt-0.5">{item.sub}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Count selection */}
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-slate-700">問題数</div>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { key: 5, label: '5問' },
+                    { key: 10, label: '10問' },
+                    { key: 'all', label: `全${poolSize}問` },
+                  ] as const
+                ).map((item) => {
+                  const active = count === item.key;
+                  return (
+                    <button
+                      key={String(item.key)}
+                      type="button"
+                      onClick={() => onCountChange(item.key)}
+                      className={`min-h-[48px] px-3 rounded-xl border text-sm font-semibold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Primary CTA */}
+            <button
+              type="button"
+              onClick={onStart}
+              className="w-full h-12 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+            >
+              <span>クイズを始める</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+
+        {/* Right: Interactive Sample Stage */}
+        <section className="lg:col-span-6">
+          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+            <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-700">
+                出題サンプル · 階層整理
+              </span>
+              <div className="inline-flex p-0.5 bg-slate-200/70 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setDemoAfter(false)}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    !demoAfter ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                  }`}
+                >
+                  Before
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoAfter(true)}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    demoAfter ? 'bg-sky-600 text-white shadow-2xs' : 'text-slate-600'
+                  }`}
+                >
+                  After
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDemoAfter((v) => !v)}
+              className="w-full text-left cursor-pointer"
+              aria-label="サンプルのBeforeとAfterを切り替え"
+            >
+              <DiffPreview id="d-primary-cta-hierarchy" variant={demoAfter ? 'after' : 'before'} />
+            </button>
+            <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-600">
+              {demoAfter
+                ? '例：「ボタンの主従（階層）を整理して、Primaryを1つに絞る」'
+                : 'タップして After（修正後）と見比べてみてください'}
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

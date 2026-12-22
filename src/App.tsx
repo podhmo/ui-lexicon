@@ -1,0 +1,243 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { QuizScreen } from './components/QuizScreen';
+import { ResultScreen } from './components/ResultScreen';
+import { StartScreen } from './components/StartScreen';
+import { DIFF_QUESTIONS } from './data/diffQuestions';
+import { NAMING_QUESTIONS } from './data/namingQuestions';
+import type {
+  CompareViewMode,
+  QuizCount,
+  QuizMode,
+  QuizOption,
+  QuizPreferences,
+  QuizQuestion,
+  SessionAnswer,
+} from './types/quiz';
+
+const PREFS_KEY = 'ui-lexicon-prefs-v1';
+
+function shuffle<T>(arr: readonly T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildSessionQueue(mode: QuizMode, count: QuizCount): QuizQuestion[] {
+  const pool =
+    mode === 'naming'
+      ? NAMING_QUESTIONS
+      : mode === 'diff'
+        ? DIFF_QUESTIONS
+        : [...NAMING_QUESTIONS, ...DIFF_QUESTIONS];
+
+  const picked = count === 'all' ? shuffle(pool) : shuffle(pool).slice(0, count);
+
+  return picked.map((q) => {
+    const shuffledOptions = shuffle(q.options) as [QuizOption, QuizOption, QuizOption, QuizOption];
+    return { ...q, options: shuffledOptions };
+  });
+}
+
+function loadPreferences(): QuizPreferences {
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return { mode: 'mixed', count: 10 };
+    const parsed = JSON.parse(raw) as Partial<QuizPreferences>;
+    const mode: QuizMode =
+      parsed.mode === 'naming' || parsed.mode === 'diff' || parsed.mode === 'mixed'
+        ? parsed.mode
+        : 'mixed';
+    const count: QuizCount =
+      parsed.count === 5 || parsed.count === 10 || parsed.count === 'all' ? parsed.count : 10;
+    return { mode, count };
+  } catch {
+    return { mode: 'mixed', count: 10 };
+  }
+}
+
+type Screen = 'start' | 'quiz' | 'result';
+
+export default function App() {
+  const initialPrefs = loadPreferences();
+  const [screen, setScreen] = useState<Screen>('start');
+  const [mode, setMode] = useState<QuizMode>(initialPrefs.mode);
+  const [count, setCount] = useState<QuizCount>(initialPrefs.count);
+  const [queue, setQueue] = useState<QuizQuestion[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<SessionAnswer[]>([]);
+  const [compareViewMode, setCompareViewMode] = useState<CompareViewMode>('toggle');
+  const [showAfter, setShowAfter] = useState(false);
+
+  const currentQuestion = queue[currentIndex] ?? null;
+
+  useEffect(() => {
+    try {
+      const prefs: QuizPreferences = { mode, count };
+      window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [mode, count]);
+
+  const startSession = useCallback(
+    (targetMode: QuizMode = mode, targetCount: QuizCount = count) => {
+      const nextQueue = buildSessionQueue(targetMode, targetCount);
+      setQueue(nextQueue);
+      setCurrentIndex(0);
+      setSelectedOptionId(null);
+      setAnswers([]);
+      setShowAfter(false);
+      setScreen('quiz');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [mode, count],
+  );
+
+  const handleSelectOption = useCallback(
+    (optionId: string) => {
+      if (!currentQuestion || selectedOptionId !== null) return;
+      const isCorrect = optionId === currentQuestion.correctOptionId;
+      setSelectedOptionId(optionId);
+      setAnswers((prev) => [...prev, { question: currentQuestion, selectedOptionId: optionId, isCorrect }]);
+    },
+    [currentQuestion, selectedOptionId],
+  );
+
+  const handleNext = useCallback(() => {
+    if (selectedOptionId === null) return;
+    if (currentIndex + 1 >= queue.length) {
+      setScreen('result');
+    } else {
+      setCurrentIndex((prev) => prev + 1);
+      setSelectedOptionId(null);
+      setShowAfter(false);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [currentIndex, queue.length, selectedOptionId]);
+
+  const handleBackToStart = useCallback(() => {
+    setScreen('start');
+    setSelectedOptionId(null);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  // Desktop keyboard shortcuts
+  useEffect(() => {
+    if (screen !== 'quiz' || !currentQuestion) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const key = e.key.toLowerCase();
+
+      if (selectedOptionId === null && ['1', '2', '3', '4'].includes(key)) {
+        const option = currentQuestion.options[Number(key) - 1];
+        if (option) {
+          e.preventDefault();
+          handleSelectOption(option.id);
+        }
+      } else if (selectedOptionId !== null && (key === 'enter' || key === ' ')) {
+        e.preventDefault();
+        handleNext();
+      } else if (key === 't' && currentQuestion.kind === 'diff') {
+        e.preventDefault();
+        setCompareViewMode('toggle');
+        setShowAfter((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [screen, currentQuestion, selectedOptionId, handleSelectOption, handleNext]);
+
+  const correctSoFar = answers.filter((a) => a.isCorrect).length;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Compact 52px sticky top bar */}
+      <header className="sticky top-0 z-30 h-[52px] bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={handleBackToStart}
+          className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          UI Lexicon
+        </button>
+
+        {screen === 'quiz' && (
+          <>
+            <div className="text-xs font-mono text-slate-600 tabular-nums whitespace-nowrap">
+              正解 {correctSoFar}
+            </div>
+            <button
+              type="button"
+              onClick={handleBackToStart}
+              className="min-h-[36px] px-3 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              終了
+            </button>
+          </>
+        )}
+
+        {screen === 'result' && (
+          <button
+            type="button"
+            onClick={handleBackToStart}
+            className="min-h-[36px] px-3 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            トップへ
+          </button>
+        )}
+
+        {screen === 'start' && (
+          <span className="text-xs text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+            全{NAMING_QUESTIONS.length + DIFF_QUESTIONS.length}問
+          </span>
+        )}
+      </header>
+
+      {screen === 'start' && (
+        <StartScreen
+          mode={mode}
+          count={count}
+          totalNaming={NAMING_QUESTIONS.length}
+          totalDiff={DIFF_QUESTIONS.length}
+          onModeChange={setMode}
+          onCountChange={setCount}
+          onStart={() => startSession(mode, count)}
+        />
+      )}
+
+      {screen === 'quiz' && currentQuestion && (
+        <QuizScreen
+          question={currentQuestion}
+          questionIndex={currentIndex}
+          totalQuestions={queue.length}
+          selectedOptionId={selectedOptionId}
+          compareViewMode={compareViewMode}
+          onCompareViewModeChange={setCompareViewMode}
+          showAfter={showAfter}
+          onShowAfterChange={setShowAfter}
+          onSelectOption={handleSelectOption}
+          onNext={handleNext}
+        />
+      )}
+
+      {screen === 'result' && (
+        <ResultScreen
+          answers={answers}
+          onRetry={() => startSession(mode, count)}
+          onBackToStart={handleBackToStart}
+        />
+      )}
+    </div>
+  );
+}
