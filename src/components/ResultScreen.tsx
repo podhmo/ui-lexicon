@@ -36,7 +36,7 @@ export function ResultScreen({ answers, onRetry, onBackToStart }: ResultScreenPr
           <button
             type="button"
             onClick={onRetry}
-            className="w-full h-12 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full min-h-12 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>同じ条件でもう一回</span>
@@ -44,7 +44,7 @@ export function ResultScreen({ answers, onRetry, onBackToStart }: ResultScreenPr
           <button
             type="button"
             onClick={onBackToStart}
-            className="w-full h-12 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full min-h-12 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors cursor-pointer"
           >
             モード選択に戻る
           </button>

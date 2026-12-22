@@ -54,7 +54,7 @@ export function CompareStage({
       {/* View mode segmented bar */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div
-          role="tablist"
+          role="group"
           aria-label="比較表示モード"
           className="inline-flex items-center p-1 bg-slate-100 rounded-lg border border-slate-200/80"
         >
@@ -69,10 +69,9 @@ export function CompareStage({
             <button
               key={item.key}
               type="button"
-              role="tab"
-              aria-selected={viewMode === item.key}
+              aria-pressed={viewMode === item.key}
               onClick={() => onViewModeChange(item.key)}
-              className={`min-h-[40px] px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === item.key
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -110,6 +109,7 @@ export function CompareStage({
             <button
               type="button"
               onClick={() => onShowAfterChange(false)}
+              aria-pressed={!showAfter}
               className={`min-h-[44px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                 !showAfter
                   ? 'bg-slate-900 text-white border-slate-900'
@@ -121,6 +121,7 @@ export function CompareStage({
             <button
               type="button"
               onClick={() => onShowAfterChange(true)}
+              aria-pressed={showAfter}
               className={`min-h-[44px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                 showAfter
                   ? 'bg-sky-600 text-white border-sky-600'
@@ -141,7 +142,7 @@ export function CompareStage({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="relative border border-slate-200 rounded-xl overflow-hidden bg-white select-none touch-none cursor-ew-resize"
+            className="relative border border-slate-200 rounded-xl overflow-hidden bg-white select-none touch-pan-y cursor-ew-resize"
           >
             {/* Base layer: After */}
             <div aria-hidden="true">
@@ -179,7 +180,7 @@ export function CompareStage({
             value={Math.round(split)}
             onChange={(e) => setSplit(Number(e.target.value))}
             aria-label="BeforeとAfterの比較スライダー"
-            className="w-full accent-sky-600 cursor-pointer h-5"
+            className="w-full accent-sky-600 cursor-pointer h-11"
           />
         </div>
       )}

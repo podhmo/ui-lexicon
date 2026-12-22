@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { QuizCount, QuizMode } from '../types/quiz';
 import { DiffPreview } from './previews/DiffPreview';
 
@@ -23,6 +23,8 @@ export function StartScreen({
   onStart,
 }: StartScreenProps) {
   const [demoAfter, setDemoAfter] = useState(true);
+  const modeLabelId = useId();
+  const countLabelId = useId();
   const poolSize =
     mode === 'naming' ? totalNaming : mode === 'diff' ? totalDiff : totalNaming + totalDiff;
 
@@ -46,8 +48,8 @@ export function StartScreen({
           <div className="space-y-5 pt-2">
             {/* Mode selection */}
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-slate-700">出題モード</div>
-              <div className="grid grid-cols-3 gap-2">
+              <div id={modeLabelId} className="text-xs font-semibold text-slate-700">出題モード</div>
+              <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby={modeLabelId}>
                 {(
                   [
                     { key: 'mixed', label: 'ミックス', sub: `${totalNaming + totalDiff}問` },
@@ -61,13 +63,14 @@ export function StartScreen({
                       key={item.key}
                       type="button"
                       onClick={() => onModeChange(item.key)}
-                      className={`min-h-[56px] px-2.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
+                      aria-pressed={active}
+                      className={`min-w-0 min-h-[56px] px-2.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
                         active
                           ? 'bg-sky-50 border-sky-500 text-sky-900 ring-1 ring-sky-200'
                           : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <div className="text-xs sm:text-sm font-semibold whitespace-nowrap">{item.label}</div>
+                      <div className="text-[11px] sm:text-sm font-semibold leading-tight text-balance">{item.label}</div>
                       <div className="text-[11px] text-slate-500 tabular-nums mt-0.5">{item.sub}</div>
                     </button>
                   );
@@ -77,8 +80,8 @@ export function StartScreen({
 
             {/* Count selection */}
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-slate-700">問題数</div>
-              <div className="grid grid-cols-3 gap-2">
+              <div id={countLabelId} className="text-xs font-semibold text-slate-700">問題数</div>
+              <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby={countLabelId}>
                 {(
                   [
                     { key: 5, label: '5問' },
@@ -92,6 +95,7 @@ export function StartScreen({
                       key={String(item.key)}
                       type="button"
                       onClick={() => onCountChange(item.key)}
+                      aria-pressed={active}
                       className={`min-h-[48px] px-3 rounded-xl border text-sm font-semibold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-slate-900 border-slate-900 text-white'
@@ -109,7 +113,7 @@ export function StartScreen({
             <button
               type="button"
               onClick={onStart}
-              className="w-full h-12 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+              className="w-full min-h-12 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
             >
               <span>クイズを始める</span>
               <ArrowRight className="w-4 h-4" />
@@ -124,11 +128,12 @@ export function StartScreen({
               <span className="text-xs font-semibold text-slate-700">
                 出題サンプル · 階層整理
               </span>
-              <div className="inline-flex p-0.5 bg-slate-200/70 rounded-lg">
+              <div className="inline-flex p-0.5 bg-slate-200/70 rounded-lg" role="group" aria-label="サンプル表示切替">
                 <button
                   type="button"
                   onClick={() => setDemoAfter(false)}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  aria-pressed={!demoAfter}
+                  className={`min-h-[44px] px-3 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     !demoAfter ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
                   }`}
                 >
@@ -137,7 +142,8 @@ export function StartScreen({
                 <button
                   type="button"
                   onClick={() => setDemoAfter(true)}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  aria-pressed={demoAfter}
+                  className={`min-h-[44px] px-3 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     demoAfter ? 'bg-sky-600 text-white shadow-2xs' : 'text-slate-600'
                   }`}
                 >
