@@ -1,6 +1,0 @@
-{
-  "name": "UI Lexicon",
-  "description": "ライブUIとBefore/After比較でUI用語と修正指示の語彙を鍛える、モバイル対応の4択クイズアプリ。",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
