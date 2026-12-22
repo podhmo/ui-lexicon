@@ -161,13 +161,13 @@ export default function App() {
   const correctSoFar = answers.filter((a) => a.isCorrect).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Compact 52px sticky top bar */}
-      <header className="sticky top-0 z-30 h-[52px] bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div className="min-h-dvh bg-slate-50 text-slate-900">
+      {/* Compact sticky top bar */}
+      <header className="sticky top-0 z-30 min-h-[52px] pt-[env(safe-area-inset-top)] bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4">
         <button
           type="button"
           onClick={handleBackToStart}
-          className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+          className="min-h-[44px] text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
         >
           UI Lexicon
         </button>
@@ -180,7 +180,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleBackToStart}
-              className="min-h-[36px] px-3 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[44px] px-3 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               終了
             </button>
@@ -191,7 +191,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleBackToStart}
-            className="min-h-[36px] px-3 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             トップへ
           </button>
