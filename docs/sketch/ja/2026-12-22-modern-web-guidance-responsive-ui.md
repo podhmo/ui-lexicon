@@ -8,7 +8,7 @@
 
 ## 結論
 
-Modern Web Guidance 1.0.5（`GoogleChrome/modern-web-guidance` commit `f86bda736bdb4cf7391e097b74adb0c2c8b700d0`）を `.agents/skills/modern-web-guidance/` に導入し、主に次のガイダンスを適用した。
+Modern Web Guidance 1.0.5（`GoogleChrome/modern-web-guidance` commit `f86bda736bdb4cf7391e097b74adb0c2c8b700d0`）を `skills/modern-web-guidance/` に導入し、`.agents/skills/modern-web-guidance` からは既存skillと同じsymlink構成で参照するようにした。主に次のガイダンスを適用した。
 
 - `responsive-design`: `min-h-dvh` でモバイルブラウザの動的ビューポートに追従するようにした。
 - `form-factor-adaptation`: safe-area inset、固定フッター分の `scroll-padding`、44px以上のタッチターゲット、320px幅での横はみ出し防止を意識した。
