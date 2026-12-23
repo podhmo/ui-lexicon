@@ -96,14 +96,17 @@ export function CompareStage({
               </span>
               <span className="text-[11px] text-slate-500">タップして比較</span>
             </div>
-            <button
-              type="button"
-              onClick={() => onShowAfterChange(!showAfter)}
-              className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-inset"
-              aria-label="BeforeとAfterを切り替え"
-            >
-              <DiffPreview id={id} variant={showAfter ? 'after' : 'before'} />
-            </button>
+            <div className="relative">
+              <div inert>
+                <DiffPreview id={id} variant={showAfter ? 'after' : 'before'} />
+              </div>
+              <button
+                type="button"
+                onClick={() => onShowAfterChange(!showAfter)}
+                className="absolute inset-0 z-10 w-full cursor-pointer appearance-none rounded-b-xl border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-inset"
+                aria-label="BeforeとAfterを切り替え"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
