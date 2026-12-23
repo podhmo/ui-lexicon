@@ -96,3 +96,15 @@
     transform: translateX(-50%);
   }
 }
+
+.generated200-motion-paused,
+.generated200-motion-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .generated200-motion-stage,
+  .generated200-motion-stage * {
+    animation: none !important;
+  }
+}
