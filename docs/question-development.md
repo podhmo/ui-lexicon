@@ -21,7 +21,7 @@
 }
 ```
 
-`source` は必須ではありませんが、外部題材から作ったbatchでは出典をここへ書きます。問題ごとの出典IDだけ分かればよい場合は、各問題の `sourceId` を使っても構いません。中央の候補JSONへ事前登録する必要はありません。
+`source` は必須ではありませんが、外部題材から作ったbatchでは出典をここへ書きます。問題ごとの出典IDだけ分かればよい場合は、各問題の `sourceId` を使っても構いません。中央の候補JSONへ事前登録する必要はありません。`docs/data/` にあるJSONは次回収集用のfrozen referenceであり、アプリやvalidatorの正ではありません。
 
 3. previewを `src/components/previews/<batch>Previews.tsx` に作り、question IDをキーにしたrecordをexportする。
 4. `src/components/previews/customPreviews.ts` でrecordを合成する。
