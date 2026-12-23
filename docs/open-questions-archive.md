@@ -1,0 +1,1 @@
+- [x] **layout-question-granularity**: **決着:** 少なくとも第1バッチではcanonical familyを正解名にし、variant名は問題ID・解説・`phrases` 側で扱う。variant識別問題や200問化の配分は `layout-question-scale-mix` へ分離する。反映: decision=[初期レイアウト問題バッチの検証メモ](sketch/ja/2026-12-23-layout-question-first-batch-verification.md); specification=[クイズ題材データ](data/README.md); implementation=`src/data/namingLayoutQuestions.ts`; todo=`TODO.md`
