@@ -5,29 +5,32 @@
 PR #7（200問データセット組み込み）とPR #9（初期レイアウト問題バッチ検証）をマージする前に、今後も問題を追加し続けられるように、次の3点を支える仕組みを決める。
 
 1. 問題の品質を継続的に確認する
-2. 問題候補・実装済み問題・品質問題を管理する
-3. 新しい問題を安全に追加する
+2. 問題の取り込み・取り外しと出典を追跡する
+3. 新しい問題を安全かつ手軽に追加する
 
 非目標:
 
 - PR #7/#9 の内容そのものをmainへ先取りして大量追加すること
 - 正解名の粒度（canonical family / variant）をこの調査で確定すること
 - 人間の被験者による正答率・確信度の測定
+- 候補の事前登録や厳密な状態遷移を必須化すること
 
 ## 結論
 
-**候補プール・自動品質ゲート・目視レビュー・不具合管理を分ける四層構成にするのがよい。** それぞれの役割を1か所に混ぜず、次の対応関係にする。
+**厳密な候補管理ではなく、batch単位の軽い取り込み・取り外し・トレースにするのがよい。** 具体的には、次の4つだけを仕組み化する。
 
-| 層 | 置き場所 | 管理するもの |
-| --- | --- | --- |
-| 候補プール | `docs/data/` のmachine-readable JSON | 出題前の題材、出典、ライセンス、選別理由 |
-| 自動品質ゲート | `scripts/validate-questions.tsx` とCI | ID、4択、正解、誤答説明、フレーズ、preview描画、Before/After差分 |
-| 目視レビュー | `scripts/render-preview-contact-sheets.tsx` が生成するcontact sheet | 構造が正解名を表すか、誤答と区別できるか、モーションが静止画で失われていないか |
-| 品質問題管理 | GitHub Issueフォーム | 実装済み問題の誤り、曖昧さ、表示崩れ、アクセシビリティ問題 |
+| 仕組み | 役割 |
+| --- | --- |
+| `QUESTION_COLLECTIONS` registry | 問題batchを1か所で有効化・無効化する |
+| collection/questionの出典メタデータ | 問題がどこから来たかを後からたどれるようにする |
+| `validate:questions` | 追加後に構造とpreview描画を機械検証する |
+| contact sheet + `trace:questions` | 人が見る確認面と、問題→collection→出典の追跡面を出す |
 
-状態は別台帳で二重管理せず、置き場所から判断する。候補JSONにだけあるものは「候補」、`src/data/` に入ったものは「実装済み」、CIとcontact sheetレビューを通ったものは「検証済み」、mainにマージされたものは「公開済み」とする。品質上の問題は問題データへコメントを足すのではなくGitHub Issueで追跡する。
+状態は厳密に管理しない。`QUESTION_COLLECTIONS` に入っている問題が有効で、外したものは無効とするだけにする。候補JSONやIssueフォームを必須の事前ゲートにはしない。外部題材の調査メモや候補JSONを作ること自体は自由だが、それはアプリへ取り込むための一時資料であり、正の管理台帳にはしない。
 
-この結論には不確かさが残る。現時点では個人開発かつPRレビューは主にDevin経由なので、Issueフォームが厳格すぎると運用負荷になる可能性がある。ただし、200問規模になるとPR本文やsketch reportだけでは未修正の品質問題を追えないため、最低限のIssueフォームは必要と判断した。
+この方針は、当初検討した「候補プール・Issueフォーム・状態管理を分ける四層構成」より軽い。フィードバックでは、厳密な管理よりも「手軽な取り込み取り外しとトレース」「事前登録ではなく検証手順」が求められたため、中央台帳を減らす方向へ修正した。
+
+不確かさは残る。問題数が数百件を超え、複数人で同時編集するようになれば、collection registryだけでは衝突やレビュー負荷が増える可能性がある。ただし現状は個人開発かつbatch追加中心なので、厳密な管理コストより取り外しやすさを優先する。
 
 ## 方法
 
@@ -36,20 +39,17 @@ PR #7（200問データセット組み込み）とPR #9（初期レイアウト�
 - PR #7 branch `devin/1797991224-import-ui-lexicon-200`
   - `scripts/validate-questions.tsx`
   - `scripts/render-preview-contact-sheets.tsx`
-  - `docs/sketch/ja/2026-12-23-ui-lexicon-200-import-validation.md`
+  - `src/data/generated/` と `src/components/previews/generated/` のbatch分割
 - PR #8 branch `devin/1797991970-layout-question-batch`（PR #9 のbase）
+  - `sourceId` による問題と外部題材の紐付け
   - `scripts/validate-quiz-data.mjs`
-  - `docs/data/README.md`
-  - `sourceId` による候補と問題の紐付け
 - PR #9 branch `devin/1797993072-layout-question-verification`
   - `docs/sketch/ja/2026-12-23-layout-question-first-batch-verification.md`
-  - canonical familyを正解名にし、variant名は問題ID・解説・`phrases` で扱う第1バッチ方針
 - PR #6 branch `devin/1797989941-quiz-source-candidates`
-  - `docs/data/README.md`
   - `docs/data/initial-layout-candidates.json`
   - `scripts/collect-quiz-sources.mjs`
 
-main側の現状は、問題データが `src/data/namingQuestions*.ts` / `src/data/diffQuestions*.ts` に直接書かれ、previewも `src/components/previews/` に直接書かれる。2026-12-23時点のmainには、問題データ専用の構造検証、描画検証、候補プール、品質Issueの入口がない。
+main側の現状は、問題データが `src/data/namingQuestions*.ts` / `src/data/diffQuestions*.ts` に直接書かれ、previewも `src/components/previews/` に直接書かれる。2026-12-23時点のmainには、問題データ専用の構造検証、描画検証、batchの取り外し点、出典トレースの仕組みがない。
 
 ## 観測
 
@@ -67,7 +67,7 @@ main側の現状は、問題データが `src/data/namingQuestions*.ts` / `src/d
 - 生成データのschema揺れの正規化
 - 既存問題とのID・概念重複
 
-PR #7 の検証では274問、errors 0、warnings 0だった。ただしバンドルサイズは1,052.80 kB（gzip 271.87 kB）に増え、Viteの500 kB警告が出ている。問題追加は品質だけでなく配信サイズにも影響する。
+またPR #7は、生成問題をcategoryごとのfileに分け、previewもrecordとして合成している。この構造は厳密な管理台帳ではないが、batchの取り込み・取り外しとは相性がよい。
 
 ### PR #9 / PR #8 から分かったこと
 
@@ -77,15 +77,13 @@ PR #7 の検証では274問、errors 0、warnings 0だった。ただしバン�
 2. stickyという名前なのにscrollしない静的previewだった
 3. marqueeという名前なのに横移動しないpreviewだった
 
-したがって、品質ゲートは「データが存在する」だけでなく「previewが正解名の構造・動作を示す」ことを確認対象にする必要がある。ただし動作の意味判定は完全自動化しにくいので、contact sheetとブラウザ確認を併用する。
+したがって、品質ゲートは事前登録の有無ではなく、追加後に「データが存在する」「previewが正解名の構造・動作を示す」を確認する必要がある。ただし動作の意味判定は完全自動化しにくいので、contact sheetとブラウザ確認を併用する。
 
-PR #8 では `sourceId` が追加され、問題と候補プールを紐付けられるようになった。この仕組みは、問題がどの出典から来たか、ライセンス確認が必要な素材かを追ううえで有効だ。
+`sourceId` は、中央台帳へ登録しなくても問題から外部題材をたどる手がかりになる。ただし必須化すると手軽な追加を妨げるため、任意のtrace情報として扱うのがよい。
 
 ### PR #6 から分かったこと
 
-候補プールは `docs/data/` にmachine-readable JSONとして置く設計がすでに試されている。候補は完成した出題文ではなく、出典URL、説明文、family、license、選別方法を持つ。この分離は、外部題材をそのままアプリデータへ混ぜないうえで有効だ。
-
-一方、現状のmainにはこの置き場所がないため、PR #6/#8/#9/#7 を個別に見ると、候補管理・実装・検証がそれぞれのbranchに散らばっている。main側に先に共通の枠組みを置くことで、後続PRはデータ追加に集中できる。
+候補プールJSONは外部題材を集める一時資料として有効だ。一方、それを正の管理対象にすると、問題本体・候補・状態の二重管理が起きる。200件規模でも、候補JSONを残し続ける必要はなく、取り込んだbatch側に出典メタデータを持たせれば十分なことが多い。
 
 ## 解釈
 
@@ -93,24 +91,26 @@ PR #8 では `sourceId` が追加され、問題と候補プールを紐付け�
 
 | 選択肢 | 利点 | 却下/採用理由 |
 | --- | --- | --- |
-| A. 問題追加ごとにPR本文とsketch reportへ検証結果を書く | 追加の仕組みが要らない | 却下。未修正の品質問題と候補の状態を横断検索しにくい。 |
-| B. すべての状態を1つの巨大なJSON台帳に持つ | 機械処理しやすい | 却下。問題本体と状態管理が二重化し、mainの `src/data/` とずれる。 |
-| C. `docs/data/` の候補JSON + CI検証 + contact sheet + Issue管理 | 役割が分かれ、既存branchの成果を再利用できる | 採用。 |
-| D. 外部CMSやspreadsheetを正にする | 非エンジニアが編集しやすい | 却下。現状はstaticクライアントのみで、出典・レビュー・バージョン管理をGitへ寄せた方が一貫する。 |
+| A. 候補JSON・状態台帳・Issueフォームを必須化する | 厳密に追跡できる | 却下。管理コストが高く、事前登録が追加の入口になる。 |
+| B. 問題データへ直接追加し、PR本文だけで検証する | 最も手軽 | 却下。取り外し単位が不明確で、あとから出典を追いにくい。 |
+| C. batch registry + 任意の出典メタデータ + 追加後検証 | 取り込み・取り外しが軽く、必要なtraceだけ残る | 採用。 |
+| D. 外部CMSやspreadsheetを正にする | 非エンジニアが編集しやすい | 却下。staticクライアントとGitレビューから外れ、traceが分断される。 |
 
-品質ゲートは2種類に分けるのがよい。
+品質確認は2種類に分ける。
 
 1. **機械判定できるエラー**: ID重複、4択欠落、正解ID不整合、preview描画失敗、Before/After完全一致など。CIで落とす。
-2. **人が意味を判定するレビュー**: 正解名とpreviewの対応、誤答の紛らわしさ、語彙として自然か、モーション名と動作の一致。contact sheetとブラウザで確認し、問題があればIssue化する。
+2. **人が意味を判定するレビュー**: 正解名とpreviewの対応、誤答の紛らわしさ、語彙として自然か、モーション名と動作の一致。contact sheetとブラウザで確認する。
 
-`sourceId` は任意項目として導入するのがよい。既存64問に後付けで全部入力する必要はなく、新規追加や外部候補由来の問題から使う。必須化すると既存問題の大規模書き換えが必要になり、今回の整備目的から外れる。
+`sourceId` やcollectionの `source` は必須ではなく、外部題材から作った場合に書くtrace情報とする。管理台帳へ事前登録するのではなく、取り込んだ結果から逆引きできることが重要だ。
 
 ## 残っていること
 
-このレポートの結論から、次の作業を `TODO.md` へ回す。
+この結論を、次の形で実装対象にする。
 
-- 候補プール、品質ゲート、目視レビュー、品質Issueの運用ルールをmainへ実装する
-- 問題データ検証をCIで実行する
-- 実装後も残る制約（正解名とpreview対応の意味判定、モーションの最終確認）は人によるレビュー手順として `docs/data/README.md` に残す
+- `QUESTION_COLLECTIONS` によるbatch有効化・無効化
+- `CUSTOM_NAMING_PREVIEWS` / `CUSTOM_DIFF_PREVIEWS` によるpreview batch合成
+- `npm run trace:questions` による問題・collection・出典の逆引き
+- `npm run validate:questions` とcontact sheetを中心にした検証手順
+- 運用手順の durable documentation は `docs/question-development.md` に置く
 
-未決定の設計論点は open question にしない。今回は運用の土台を決める範囲であり、正解名の粒度や200問の問題タイプ配分はPR #9側の既存open questionで引き続き扱う。
+未決定の設計論点は open question にしない。正解名の粒度や200問の問題タイプ配分は、PR #9側の既存open questionで引き続き扱う。
