@@ -1171,18 +1171,34 @@ function GridPreview({
   if (has(spec, "product-category-editorial")) {
     return (
       <Frame className="bg-white p-3">
-        <div className="grid grid-cols-2 gap-2">
-          {["New", "Women", "Men", "Sale"].map((x, i) => (
-            <MediaBlock
-              key={x}
-              className={`${i === 0 ? "col-span-2 h-20" : "h-24"} ${ACCENTS[(i + index) % 5].soft}`}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 to-transparent" />
-              <div className="absolute bottom-2 left-2 text-white">
-                <div className="text-[10px] font-bold">{x}</div>
-                <div className="h-1 w-12 rounded bg-white/60" />
+        <div className="mb-3 text-center">
+          <div
+            className={`text-[7px] font-bold uppercase tracking-[0.2em] ${tone.text}`}
+          >
+            Shop by category
+          </div>
+          <TextLine className="mx-auto mt-1 w-32" />
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            ["New", "24 items"],
+            ["Women", "38 items"],
+            ["Men", "31 items"],
+          ].map(([x, count], i) => (
+            <div key={x}>
+              <MediaBlock
+                className={`aspect-[4/5] ${ACCENTS[(i + index) % 5].soft}`}
+              />
+              <div className="mt-1.5 flex items-end gap-1">
+                <div>
+                  <div className="text-[10px] font-bold">{x}</div>
+                  <div className="text-[7px] text-slate-400">{count}</div>
+                </div>
+                <span className={`ms-auto text-[7px] ${tone.text}`}>
+                  Shop →
+                </span>
               </div>
-            </MediaBlock>
+            </div>
           ))}
         </div>
       </Frame>
@@ -1411,13 +1427,16 @@ function DashboardPreview({
             <span>Q3</span>
             <span>TOT</span>
           </div>
-          {["Home", "Away"].map((x, r) => (
+          {[
+            { team: "Home", quarters: [24, 18, 31], total: 73 },
+            { team: "Away", quarters: [21, 26, 32], total: 79 },
+          ].map((row) => (
             <div
-              key={x}
+              key={row.team}
               className="grid grid-cols-[1fr_repeat(4,.4fr)] border-t border-slate-100 px-2 py-2 text-center text-[9px]"
             >
-              <b className="text-left">{x}</b>
-              {[24, 18, 31, 73 + r * 6].map((n) => (
+              <b className="text-left">{row.team}</b>
+              {[...row.quarters, row.total].map((n) => (
                 <span key={n} className={n > 70 ? "font-bold" : ""}>
                   {n}
                 </span>
@@ -2219,32 +2238,84 @@ function FormPreview({
       </Frame>
     );
   }
-  if (has(spec, "api-keys", "payment-methods")) {
+  if (has(spec, "payment-methods")) {
     return (
       <Frame className="bg-white p-3">
         <div className="mb-2 flex items-center">
           <TextLine className="w-28" />
           <Action dark className="ms-auto px-2 py-1">
-            New
+            Add card
           </Action>
         </div>
-        {[0, 1, 2].map((i) => (
+        {[0, 1].map((i) => (
           <div
             key={i}
             className="mb-2 flex items-center rounded-lg border border-slate-200 p-2"
           >
-            <IconTile className={`${tone.soft} ${tone.text}`}>
-              {i ? "◆" : "●"}
-            </IconTile>
+            <IconTile className={`${tone.soft} ${tone.text}`}>▭</IconTile>
             <div className="ms-2 flex-1">
-              <Line className="w-24" />
+              <div className="flex items-center gap-1">
+                <Line className="w-16" />
+                {i === 0 && (
+                  <TinyLabel tone="bg-emerald-100 text-emerald-700">
+                    default
+                  </TinyLabel>
+                )}
+              </div>
               <div className="mt-1 text-[9px] text-slate-400">
                 •••• •••• {4200 + i}
               </div>
             </div>
             <TinyLabel>edit</TinyLabel>
+            <span className="ms-2 text-[9px] text-rose-500">remove</span>
           </div>
         ))}
+        <div className="flex h-9 items-center justify-center rounded-lg border border-dashed border-slate-300 text-[9px] text-slate-400">
+          + new payment card
+        </div>
+      </Frame>
+    );
+  }
+  if (has(spec, "api-keys")) {
+    return (
+      <Frame className="bg-white p-3">
+        <div className="mb-2 flex items-center">
+          <TextLine className="w-28" />
+          <Action dark className="ms-auto px-2 py-1">
+            Create key
+          </Action>
+        </div>
+        {[0, 1].map((i) => (
+          <div key={i} className="mb-2 rounded-lg border border-slate-200 p-2">
+            <div className="flex items-center">
+              <IconTile className={`${tone.soft} ${tone.text}`}>⚿</IconTile>
+              <div className="ms-2 flex-1">
+                <Line className="w-20" />
+                <div className="mt-1 font-mono text-[8px] text-slate-400">
+                  sk_live_••••{4200 + i}
+                </div>
+              </div>
+              <TinyLabel>copy</TinyLabel>
+              <span className="ms-2 text-[9px] text-rose-500">revoke</span>
+            </div>
+            <div className="mt-1.5 flex gap-1">
+              <TinyLabel tone={`${tone.soft} ${tone.text}`}>read</TinyLabel>
+              <TinyLabel>write</TinyLabel>
+              <span className="ms-auto text-[7px] text-slate-400">
+                created 12d · used 2h
+              </span>
+            </div>
+          </div>
+        ))}
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2">
+          <div className="text-[8px] font-bold text-emerald-700">
+            shown once
+          </div>
+          <div className="mt-1 flex items-center gap-2">
+            <span className="font-mono text-[8px]">sk_new_••••••</span>
+            <TinyLabel className="ms-auto">copy</TinyLabel>
+          </div>
+        </div>
       </Frame>
     );
   }
@@ -2952,21 +3023,63 @@ function SplitPreview({
       </Frame>
     );
   }
-  if (has(spec, "features-alternating", "image-text-row")) {
+  if (has(spec, "image-text-row")) {
+    return (
+      <Frame className="bg-white p-3">
+        <div className="grid grid-cols-2 items-center gap-3">
+          <MediaBlock className={`h-28 ${tone.soft}`} />
+          <div>
+            <TinyLabel tone={`${tone.soft} ${tone.text}`}>FEATURE</TinyLabel>
+            <TextLine className="mt-2 w-4/5" />
+            <Line className="mt-2 w-full" />
+            <Line className="mt-1 w-2/3" />
+            <div className="mt-2 space-y-1">
+              {[0, 1].map((i) => (
+                <div key={i} className="flex items-center gap-1">
+                  <span className={`text-[8px] ${tone.text}`}>✓</span>
+                  <Line className="w-16" />
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-1">
+              <Action dark className="px-2 py-1">
+                Start
+              </Action>
+              <Action className="px-2 py-1">More</Action>
+            </div>
+          </div>
+        </div>
+      </Frame>
+    );
+  }
+  if (has(spec, "features-alternating")) {
     return (
       <Frame className="bg-white p-3">
         {[0, 1].map((row) => (
           <div
             key={row}
-            className="mb-2 grid grid-cols-[42%_1fr] items-center gap-2 last:mb-0"
+            className="mb-3 grid grid-cols-[42%_1fr] items-center gap-2 last:mb-0"
           >
             <MediaBlock
               className={`h-16 ${ACCENTS[(row + index) % 5].soft} ${row ? "order-2" : ""}`}
-            />
+            >
+              <div className="absolute inset-x-3 top-3 h-2 rounded bg-white/70" />
+              <div className="absolute inset-x-3 bottom-3 grid grid-cols-3 gap-1">
+                <span className="h-3 rounded bg-white/60" />
+                <span className="h-3 rounded bg-white/60" />
+                <span className="h-3 rounded bg-white/60" />
+              </div>
+            </MediaBlock>
             <div className={row ? "order-1" : ""}>
-              <TextLine className="w-4/5" />
+              <TinyLabel tone={`${tone.soft} ${tone.text}`}>
+                0{row + 1}
+              </TinyLabel>
+              <TextLine className="mt-1 w-4/5" />
               <Line className="mt-2 w-full" />
-              <Line className="mt-1 w-2/3" />
+              <div className="mt-1 flex items-center gap-1">
+                <span className={`text-[8px] ${tone.text}`}>✓</span>
+                <Line className="w-2/3" />
+              </div>
             </div>
           </div>
         ))}
@@ -2976,22 +3089,42 @@ function SplitPreview({
   if (has(spec, "hover-reveal")) {
     return (
       <Frame className="bg-white p-3">
+        <div className="mb-2 flex items-end">
+          <TextLine className="w-28" />
+          <TinyLabel className="ms-auto">View all</TinyLabel>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             {["Strategy", "Commerce", "Brand"].map((x, i) => (
               <div
                 key={x}
-                className={`border-b border-slate-100 py-2 ${i === 0 ? tone.text : "text-slate-500"}`}
+                className={`flex items-center gap-2 border-b border-slate-200 py-2 ${i === 0 ? tone.text : "text-slate-500"}`}
               >
-                <Line className={i === 0 ? `w-4/5 ${tone.solid}` : "w-3/4"} />
+                <span className="font-mono text-[8px]">0{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <div
+                    className={`text-[10px] font-bold ${i === 0 ? "translate-x-0.5" : ""}`}
+                  >
+                    {x}
+                  </div>
+                  <TinyLabel className="mt-0.5">case</TinyLabel>
+                </div>
+                <span className="text-[10px]">›</span>
               </div>
             ))}
           </div>
-          <MediaBlock className={`h-32 ${tone.soft}`}>
-            <div className="absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1">
-              <Line className="w-16" />
-            </div>
-          </MediaBlock>
+          <div className="relative">
+            <MediaBlock
+              className={`sticky top-2 h-32 rotate-1 shadow-lg ${tone.soft}`}
+            >
+              <div className="absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1">
+                <div className={`text-[8px] font-bold ${tone.text}`}>
+                  Strategy
+                </div>
+                <Line className="mt-1 w-16" />
+              </div>
+            </MediaBlock>
+          </div>
         </div>
       </Frame>
     );
@@ -3385,15 +3518,46 @@ function ShellPreview({
       </Frame>
     );
   }
-  if (has(spec, "navbar", "header-search")) {
+  if (has(spec, "header-search")) {
     return (
       <Frame className="bg-white">
-        <div className="flex h-12 items-center gap-2 border-b border-slate-200 px-3">
+        <div className="flex h-12 items-center gap-3 border-b border-slate-200 px-3">
           <IconTile className={`${tone.solid} text-white`}>U</IconTile>
           <Line className="w-8" />
-          <div className="flex h-7 flex-1 items-center rounded-md border border-slate-200 bg-slate-50 px-2">
-            <Line className="w-2/3" />
+          <div className="flex h-8 flex-1 items-center rounded-full border border-slate-300 bg-white px-3 shadow-sm">
+            <span className="text-[10px] text-slate-400">⌕</span>
+            <Line className="ms-2 w-2/3" />
             <TinyLabel className="ms-auto">⌘K</TinyLabel>
+          </div>
+          <span className="text-[9px] font-semibold text-slate-600">
+            Sign in
+          </span>
+          <Action dark className="px-2 py-1">
+            Get started
+          </Action>
+        </div>
+        <div className="p-3">
+          <Line />
+          <Line className="mt-2 w-2/3" />
+        </div>
+      </Frame>
+    );
+  }
+  if (has(spec, "app-navbar-default")) {
+    return (
+      <Frame className="bg-slate-50">
+        <div className="flex h-11 items-center gap-2 border-b border-slate-200 bg-white px-3">
+          <IconTile className={`${tone.solid} text-white`}>U</IconTile>
+          {["Home", "Projects"].map((x, i) => (
+            <span
+              key={x}
+              className={`text-[9px] font-semibold ${i === 0 ? tone.text : "text-slate-500"}`}
+            >
+              {x}
+            </span>
+          ))}
+          <div className="ms-auto flex h-6 w-24 items-center rounded-md bg-slate-100 px-2">
+            <Line className="w-2/3" />
           </div>
           <div className="relative h-6 w-6 rounded-full bg-slate-200">
             <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-rose-500 text-center text-[7px] text-white">
@@ -3405,6 +3569,88 @@ function ShellPreview({
         <div className="p-3">
           <Line />
           <Line className="mt-2 w-2/3" />
+        </div>
+      </Frame>
+    );
+  }
+  if (has(spec, "docs-layout")) {
+    return (
+      <Frame className="flex h-44 bg-white">
+        <div className="w-20 shrink-0 border-r border-slate-200 bg-slate-50 p-2">
+          <Line className="mb-3 w-10" />
+          {["Guide", "API", "CLI"].map((x, i) => (
+            <div
+              key={x}
+              className={`mb-1 rounded px-1.5 py-1 text-[8px] ${i === 0 ? `${tone.soft} font-bold ${tone.text}` : "text-slate-500"}`}
+            >
+              {x}
+            </div>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1 p-3">
+          <div className="text-[7px] text-slate-400">docs / guide</div>
+          <TextLine className="mt-1 w-36" />
+          <Line className="mt-2 w-4/5" />
+          <Line className="mt-2" />
+          <Line className="mt-1 w-5/6" />
+          <Line className="mt-1 w-2/3" />
+          <div className="mt-3 flex gap-1">
+            <TinyLabel tone="bg-emerald-100 text-emerald-700">
+              helpful
+            </TinyLabel>
+            <TinyLabel>edit</TinyLabel>
+          </div>
+          <div className="mt-3 flex justify-between border-t border-slate-100 pt-2 text-[8px]">
+            <span className={tone.text}>← Previous</span>
+            <span className={tone.text}>Next →</span>
+          </div>
+        </div>
+        <div className="w-16 shrink-0 border-l border-slate-200 p-2">
+          <div className="text-[7px] font-bold text-slate-400">ON PAGE</div>
+          <Line className="mt-2 w-10" />
+          <Line className="mt-2 w-8" />
+          <Line className="mt-2 w-9" />
+        </div>
+      </Frame>
+    );
+  }
+  if (has(spec, "app-shell-workspace")) {
+    return (
+      <Frame className="flex h-44 bg-slate-50">
+        <div className="flex w-24 shrink-0 flex-col border-r border-slate-200 bg-slate-900 p-2">
+          <div className="mb-2 flex h-7 items-center rounded-md bg-white/10 px-2">
+            <span className="text-[9px] text-white/70">⌕</span>
+            <Line className="ms-1 w-8 bg-white/50" />
+            <span className="ms-auto text-[7px] text-white/50">⌘K</span>
+          </div>
+          <div className="mb-2 flex items-center justify-between rounded bg-white/5 px-1.5 py-1">
+            <span className="text-[7px] text-white/60">theme</span>
+            <span className={`h-3 w-6 rounded-full ${tone.solid}`} />
+          </div>
+          {["Work", "Docs", "Team"].map((x, i) => (
+            <div
+              key={x}
+              className={`mb-1.5 h-5 rounded px-1 ${i === 0 ? "bg-white/20" : ""}`}
+            >
+              <Line
+                className={`mt-2 w-10 ${i === 0 ? "bg-white/70" : "bg-slate-600"}`}
+              />
+            </div>
+          ))}
+          <div className="mt-auto rounded bg-white/5 p-1.5">
+            <div className="text-[7px] text-white/50">latest change</div>
+            <Line className="mt-1 w-12 bg-white/40" />
+          </div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="h-9 border-b border-slate-200 bg-white" />
+          <div className="p-2">
+            <div className="rounded-lg bg-white p-2">
+              <TextLine className="w-2/3" />
+              <Line className="mt-2" />
+              <MediaBlock className={`mt-2 h-14 ${tone.soft}`} />
+            </div>
+          </div>
         </div>
       </Frame>
     );
