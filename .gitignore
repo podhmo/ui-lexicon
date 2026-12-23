@@ -5,3 +5,7 @@ coverage/
 .DS_Store
 *.log
 .env*
+
+# generated source-collection snapshots
+docs/data/ui-quiz-source-snapshot.json
+docs/data/initial-layout-candidates.json
