@@ -1,6 +1,6 @@
 # UIレイアウトクイズ題材ソース調査
 
-> 注: これは旧stack #10で行った調査を残すevidenceです。`docs/data/ui-quiz-source-snapshot.json`、`THIRD_PARTY_NOTICES.md`、再収集script、`docs/data/README.md` はfrozen referenceとして移植しています。一方、`docs/data/initial-layout-candidates.json` は意図的に移植せず、2026-12-23時点の200件snapshotは旧PR #6を参照します。
+> 注: これは旧stack #10で行った調査を残すevidenceです。`THIRD_PARTY_NOTICES.md`、再収集script、`docs/data/README.md` はfrozen referenceとして移植しています。一方、大きな正規化snapshot JSONはコミットせず、2026-12-23時点の `ui-quiz-source-snapshot.json` と `initial-layout-candidates.json` は旧PR #6のhead revision `da4f3c6` へのリンクで参照します。
 
 ## 目的
 
@@ -21,7 +21,7 @@
 - **Screen2Words / Widget Captioning**: 人が書いた画面説明文とUI要素操作文の大規模コーパス。CC BY 4.0の注釈は使えるが、古いAndroid UIかつ文法・語彙ノイズがあるため、正解名ではなく言い換え・フレーズ生成の参考に限定する。
 - **Mobbin / Page Flows / ui-patterns / Screenrove / Open UI**: 実物UIの観察には有用だが、画像・動画・説明文のbulk再利用権が不明確または制限されている。今回は収集対象にしない。Open UIは2,711件のinteraction guide索引がある一方、repositoryにLICENSEファイルがないためreference止まりとする。
 
-集約場所と手順は `docs/data/README.md` に残すが、現行mainではこれを正の管理台帳にしない。200件の初期候補JSON自体はコミットせず、旧PR #6または再生成物を一時資料として参照する。
+集約場所と手順は `docs/data/README.md` に残すが、現行mainではこれを正の管理台帳にしない。大きなsnapshot JSONはコミットせず、旧PR #6の固定revisionまたは再生成物を一時資料として参照する。
 
 ## 方法
 
@@ -43,8 +43,8 @@ node scripts/collect-quiz-sources.mjs
 
 生成物:
 
-- `docs/data/ui-quiz-source-snapshot.json` — frozen referenceとしてこのrepositoryに残す
-- `docs/data/initial-layout-candidates.json` — 再生成時の一時資料。2026-12-23時点のsnapshotは旧PR #6を参照し、このrepositoryにはコミットしない
+- [`docs/data/ui-quiz-source-snapshot.json`](https://github.com/podhmo/ui-lexicon/blob/da4f3c6ac56c60201df128b42c38420767826ffa/docs/data/ui-quiz-source-snapshot.json) — 2026-12-23時点のfrozen reference。正規化された大きなJSONなので、このrepositoryにはコミットせず固定revisionを参照する
+- [`docs/data/initial-layout-candidates.json`](https://github.com/podhmo/ui-lexicon/blob/da4f3c6ac56c60201df128b42c38420767826ffa/docs/data/initial-layout-candidates.json) — 200件の初期候補。同様に固定revisionを参照し、再生成物は一時資料として扱う
 
 ## 観測
 
@@ -80,6 +80,6 @@ RICO系データは量が多いが、2017年頃のAndroid UIで説明文の品�
 
 ## 残っていること
 
-- 継続手順は `docs/data/README.md` に記録したが、初期候補JSONはコミットせず、必要時に旧PR #6または再生成物を参照する。
+- 継続手順は `docs/data/README.md` に記録したが、大きなsnapshot JSONはコミットせず、必要時に旧PR #6の固定revisionまたは再生成物を参照する。
 - 初期候補から実際の問題を作る実装作業は `TODO.md` に追加する。
 - 「正解名の粒度をfamilyにするかvariant名にするか」「200問のうち命名問題と説明文マッチング問題を何問ずつにするか」は未決定なので、open questionとして記録する。
