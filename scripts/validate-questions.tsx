@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DiffPreview } from '../src/components/previews/DiffPreview';
@@ -14,6 +16,38 @@ interface Issue {
 
 const issues: Issue[] = [];
 const allQuestions = [...NAMING_QUESTIONS, ...DIFF_QUESTIONS];
+const dataDir = path.resolve('docs/data');
+const candidateFiles = existsSync(dataDir)
+  ? readdirSync(dataDir)
+      .filter((file) => file.endsWith('.json') && file.includes('candidate'))
+      .map((file) => path.join(dataDir, file))
+  : [];
+const candidateIds = new Map<string, string>();
+
+for (const file of candidateFiles) {
+  try {
+    const pool = JSON.parse(readFileSync(file, 'utf8')) as { candidates?: Array<{ id?: unknown }> };
+    for (const candidate of pool.candidates ?? []) {
+      if (typeof candidate.id !== 'string' || !candidate.id) continue;
+      const previous = candidateIds.get(candidate.id);
+      if (previous) {
+        issues.push({
+          id: candidate.id,
+          severity: 'error',
+          message: `candidate id is duplicated in ${previous} and ${file}`,
+        });
+      } else {
+        candidateIds.set(candidate.id, file);
+      }
+    }
+  } catch (error) {
+    issues.push({
+      id: file,
+      severity: 'error',
+      message: `candidate pool is invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    });
+  }
+}
 
 function issue(id: string, severity: 'error' | 'warning', message: string) {
   issues.push({ id, severity, message });
@@ -117,6 +151,9 @@ const correctAnswers = new Map<string, string[]>();
 for (const question of allQuestions) {
   if (seenIds.has(question.id)) issue(question.id, 'error', 'question id is duplicated');
   seenIds.add(question.id);
+  if (question.sourceId && !candidateIds.has(question.sourceId)) {
+    issue(question.id, 'error', `sourceId ${question.sourceId} does not exist in docs/data candidate pools`);
+  }
   validateStructure(question);
   validatePreview(question);
 
@@ -146,6 +183,9 @@ console.log(JSON.stringify({
     questions: allQuestions.length,
     naming: NAMING_QUESTIONS.length,
     diff: DIFF_QUESTIONS.length,
+    candidateFiles: candidateFiles.length,
+    candidates: candidateIds.size,
+    sourceLinkedQuestions: allQuestions.filter((question) => question.sourceId).length,
     errors: errors.length,
     warnings: warnings.length,
   },

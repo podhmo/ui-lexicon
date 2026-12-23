@@ -97,6 +97,7 @@ npm run render:contact-sheets -- --kind naming --page-size 8
 - naming previewがReactとして描画できる
 - Before/After previewが両方描画でき、完全一致しない
 - 正解語がpreview可視テキストへ写り込んでいないか（警告）
+- `sourceId` が `docs/data/` の候補JSONへ解決できるか
 
 自動検証では、previewが正解名を意味的に表しているか、誤答が十分に紛らわしいか、日本語が自然かは判定できません。そのためcontact sheetとブラウザ確認を品質ゲートに含めます。
 
