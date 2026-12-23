@@ -27,6 +27,20 @@ export interface QuizQuestion {
   phrases: QuizPhrase[];
 }
 
+export interface QuizCollectionSource {
+  label?: string;
+  url?: string;
+  license?: string;
+  note?: string;
+}
+
+export interface QuizQuestionCollection {
+  id: string;
+  title: string;
+  questions: QuizQuestion[];
+  source?: QuizCollectionSource;
+}
+
 export interface SessionAnswer {
   question: QuizQuestion;
   selectedOptionId: string;

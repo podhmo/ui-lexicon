@@ -7,8 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { QuizScreen } from './components/QuizScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { StartScreen } from './components/StartScreen';
-import { DIFF_QUESTIONS } from './data/diffQuestions';
-import { NAMING_QUESTIONS } from './data/namingQuestions';
+import { ENABLED_DIFF_QUESTIONS, ENABLED_NAMING_QUESTIONS } from './data/questionCollections';
 import type {
   CompareViewMode,
   QuizCount,
@@ -33,10 +32,10 @@ function shuffle<T>(arr: readonly T[]): T[] {
 function buildSessionQueue(mode: QuizMode, count: QuizCount): QuizQuestion[] {
   const pool =
     mode === 'naming'
-      ? NAMING_QUESTIONS
+      ? ENABLED_NAMING_QUESTIONS
       : mode === 'diff'
-        ? DIFF_QUESTIONS
-        : [...NAMING_QUESTIONS, ...DIFF_QUESTIONS];
+        ? ENABLED_DIFF_QUESTIONS
+        : [...ENABLED_NAMING_QUESTIONS, ...ENABLED_DIFF_QUESTIONS];
 
   const picked = count === 'all' ? shuffle(pool) : shuffle(pool).slice(0, count);
 
@@ -199,7 +198,7 @@ export default function App() {
 
         {screen === 'start' && (
           <span className="text-xs text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
-            全{NAMING_QUESTIONS.length + DIFF_QUESTIONS.length}問
+            全{ENABLED_NAMING_QUESTIONS.length + ENABLED_DIFF_QUESTIONS.length}問
           </span>
         )}
       </header>
@@ -208,8 +207,8 @@ export default function App() {
         <StartScreen
           mode={mode}
           count={count}
-          totalNaming={NAMING_QUESTIONS.length}
-          totalDiff={DIFF_QUESTIONS.length}
+          totalNaming={ENABLED_NAMING_QUESTIONS.length}
+          totalDiff={ENABLED_DIFF_QUESTIONS.length}
           onModeChange={setMode}
           onCountChange={setCount}
           onStart={() => startSession(mode, count)}

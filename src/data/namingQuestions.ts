@@ -1,7 +1,6 @@
 import type { QuizQuestion } from '../types/quiz';
-import { NAMING_QUESTIONS_EXTRA } from './namingQuestionsExtra';
 
-export const NAMING_QUESTIONS: QuizQuestion[] = [
+export const CORE_NAMING_QUESTIONS: QuizQuestion[] = [
   // レイアウト構造 (7)
   {
     id: 'n-bento-grid',
@@ -587,5 +586,4 @@ export const NAMING_QUESTIONS: QuizQuestion[] = [
       { ja: '操作が必要な大事な説明はツールチップに入れず画面に表示して', en: 'Keep essential instructions visible rather than hiding them in tooltips' },
     ],
   },
-  ...NAMING_QUESTIONS_EXTRA,
 ];

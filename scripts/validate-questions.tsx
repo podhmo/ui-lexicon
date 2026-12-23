@@ -1,11 +1,13 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DiffPreview } from '../src/components/previews/DiffPreview';
 import { NamingPreview } from '../src/components/previews/NamingPreview';
-import { DIFF_QUESTIONS } from '../src/data/diffQuestions';
-import { NAMING_QUESTIONS } from '../src/data/namingQuestions';
+import {
+  ENABLED_DIFF_QUESTIONS,
+  ENABLED_NAMING_QUESTIONS,
+  ENABLED_QUESTIONS,
+  QUESTION_COLLECTIONS,
+} from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
 
 interface Issue {
@@ -15,39 +17,7 @@ interface Issue {
 }
 
 const issues: Issue[] = [];
-const allQuestions = [...NAMING_QUESTIONS, ...DIFF_QUESTIONS];
-const dataDir = path.resolve('docs/data');
-const candidateFiles = existsSync(dataDir)
-  ? readdirSync(dataDir)
-      .filter((file) => file.endsWith('.json') && file.includes('candidate'))
-      .map((file) => path.join(dataDir, file))
-  : [];
-const candidateIds = new Map<string, string>();
-
-for (const file of candidateFiles) {
-  try {
-    const pool = JSON.parse(readFileSync(file, 'utf8')) as { candidates?: Array<{ id?: unknown }> };
-    for (const candidate of pool.candidates ?? []) {
-      if (typeof candidate.id !== 'string' || !candidate.id) continue;
-      const previous = candidateIds.get(candidate.id);
-      if (previous) {
-        issues.push({
-          id: candidate.id,
-          severity: 'error',
-          message: `candidate id is duplicated in ${previous} and ${file}`,
-        });
-      } else {
-        candidateIds.set(candidate.id, file);
-      }
-    }
-  } catch (error) {
-    issues.push({
-      id: file,
-      severity: 'error',
-      message: `candidate pool is invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
-    });
-  }
-}
+const allQuestions = ENABLED_QUESTIONS;
 
 function issue(id: string, severity: 'error' | 'warning', message: string) {
   issues.push({ id, severity, message });
@@ -59,6 +29,19 @@ function stripTags(html: string) {
 
 function normalizeText(text: string) {
   return text.toLowerCase().replace(/[\s（）()・]/g, '');
+}
+
+function validateCollections() {
+  const collectionIds = new Set<string>();
+  for (const collection of QUESTION_COLLECTIONS) {
+    if (!collection.id.trim()) issue('question-collections', 'error', 'collection id is empty');
+    if (collectionIds.has(collection.id)) {
+      issue(collection.id, 'error', 'collection id is duplicated');
+    }
+    collectionIds.add(collection.id);
+    if (!collection.title.trim()) issue(collection.id, 'error', 'collection title is empty');
+    if (collection.questions.length === 0) issue(collection.id, 'warning', 'collection has no questions');
+  }
 }
 
 function validateStructure(question: QuizQuestion) {
@@ -146,14 +129,13 @@ function validatePreview(question: QuizQuestion) {
   }
 }
 
+validateCollections();
+
 const seenIds = new Set<string>();
 const correctAnswers = new Map<string, string[]>();
 for (const question of allQuestions) {
   if (seenIds.has(question.id)) issue(question.id, 'error', 'question id is duplicated');
   seenIds.add(question.id);
-  if (question.sourceId && !candidateIds.has(question.sourceId)) {
-    issue(question.id, 'error', `sourceId ${question.sourceId} does not exist in docs/data candidate pools`);
-  }
   validateStructure(question);
   validatePreview(question);
 
@@ -181,14 +163,21 @@ for (const question of allQuestions) {
 console.log(JSON.stringify({
   totals: {
     questions: allQuestions.length,
-    naming: NAMING_QUESTIONS.length,
-    diff: DIFF_QUESTIONS.length,
-    candidateFiles: candidateFiles.length,
-    candidates: candidateIds.size,
-    sourceLinkedQuestions: allQuestions.filter((question) => question.sourceId).length,
+    naming: ENABLED_NAMING_QUESTIONS.length,
+    diff: ENABLED_DIFF_QUESTIONS.length,
+    collections: QUESTION_COLLECTIONS.length,
+    sourceTaggedQuestions: allQuestions.filter((question) => question.sourceId).length,
     errors: errors.length,
     warnings: warnings.length,
   },
+  collections: QUESTION_COLLECTIONS.map((collection) => ({
+    id: collection.id,
+    title: collection.title,
+    questions: collection.questions.length,
+    naming: collection.questions.filter((question) => question.kind === 'naming').length,
+    diff: collection.questions.filter((question) => question.kind === 'diff').length,
+    source: collection.source ?? null,
+  })),
   correctDistribution,
   issues,
 }, null, 2));

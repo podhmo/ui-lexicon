@@ -4,8 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DiffPreview } from '../src/components/previews/DiffPreview';
 import { NamingPreview } from '../src/components/previews/NamingPreview';
-import { DIFF_QUESTIONS } from '../src/data/diffQuestions';
-import { NAMING_QUESTIONS } from '../src/data/namingQuestions';
+import { ENABLED_QUESTIONS } from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
 
 const args = process.argv.slice(2);
@@ -25,7 +24,7 @@ function escapeHtml(value: string) {
 }
 
 function selectedQuestions() {
-  let questions = [...NAMING_QUESTIONS, ...DIFF_QUESTIONS];
+  let questions = [...ENABLED_QUESTIONS];
   if (ids?.length) {
     const wanted = new Set(ids);
     questions = questions.filter((question) => wanted.has(question.id));
