@@ -40,9 +40,9 @@ previewがない場合は既存のfallbackへ落ちるため、`validate:questio
 
 ## 大きな生成済みbatchの扱い
 
-外部で生成済みの大きな問題データやpreview実装は、そのままrepositoryへコミットせず、PRや固定revisionへの参照に留めて構いません。採用するときは20〜40件程度へ選別し、現行 `QuizQuestion` schemaとquestion ID keyedなpreview recordへ写してからcollection登録します。schema揺れを吸収するruntime normalization層は常設せず、repositoryへ入れる問題データそのものを正にします。
+外部で生成済みの大きな問題データやpreview実装は、そのままrepositoryへコミットせず、PRや固定revisionへの参照に留めて構いません。採用するときは領域ごと20〜40件程度のcollectionへ分け、現行 `QuizQuestion` schemaとquestion ID keyedなpreview recordへ写してから登録します。schema揺れを吸収するruntime normalization層は常設せず、repositoryへ入れる問題データそのものを正にします。
 
-collectionの `source` には、固定revisionや調査レポートなど採用元へたどれる情報を書きます。PR #7の200問データセットを使う場合の固定リンクと注意点は [PR #7の200問データセットをfrozen referenceとして引き継ぐ](sketch/ja/2026-12-23-ui-lexicon-200-frozen-reference.md) にあります。
+collectionの `source` には、固定revisionや調査レポートなど採用元へたどれる情報を書きます。PR #7の200問データセットでは、この手順で `generated200-*` collectionsへ転記しています。固定リンクと注意点は [PR #7の200問データセットをfrozen referenceとcollectionへ引き継ぐ](sketch/ja/2026-12-23-ui-lexicon-200-frozen-reference.md) にあります。
 
 ## batchの取り外し
 
