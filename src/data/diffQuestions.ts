@@ -1,7 +1,6 @@
 import type { QuizQuestion } from '../types/quiz';
-import { DIFF_QUESTIONS_EXTRA } from './diffQuestionsExtra';
 
-export const DIFF_QUESTIONS: QuizQuestion[] = [
+export const CORE_DIFF_QUESTIONS: QuizQuestion[] = [
   // 階層・視線誘導 (6)
   {
     id: 'd-primary-cta-hierarchy',
@@ -465,5 +464,4 @@ export const DIFF_QUESTIONS: QuizQuestion[] = [
       { ja: '一覧のサムネイルは4:3に揃えてカード上辺のラインを綺麗にしたい', en: 'Standardize all card thumbnails to a 4:3 aspect ratio' },
     ],
   },
-  ...DIFF_QUESTIONS_EXTRA,
 ];

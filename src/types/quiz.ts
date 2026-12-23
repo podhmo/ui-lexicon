@@ -21,9 +21,24 @@ export interface QuizQuestion {
   prompt: string;
   hint?: string;
   correctOptionId: string;
+  sourceId?: string;
   options: [QuizOption, QuizOption, QuizOption, QuizOption];
   explanation: string;
   phrases: QuizPhrase[];
+}
+
+export interface QuizCollectionSource {
+  label?: string;
+  url?: string;
+  license?: string;
+  note?: string;
+}
+
+export interface QuizQuestionCollection {
+  id: string;
+  title: string;
+  questions: QuizQuestion[];
+  source?: QuizCollectionSource;
 }
 
 export interface SessionAnswer {

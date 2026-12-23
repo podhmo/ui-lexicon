@@ -26,10 +26,13 @@ Viteの `base` が `/ui-lexicon/` なので、開発サーバーでは `http://l
 
 ```sh
 npm run lint
+npm run validate:questions
 npm run build
 ```
 
 production buildは `dist/` に出力されます。`npm run preview` でも `/ui-lexicon/` 配下で確認できます。
+
+クイズ問題batchの追加・取り外し・トレース方法は [docs/question-development.md](docs/question-development.md) を参照してください。
 
 ## GitHub Pages
 
