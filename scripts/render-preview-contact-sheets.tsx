@@ -2,10 +2,14 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DiffPreview } from '../src/components/previews/DiffPreview';
-import { NamingPreview } from '../src/components/previews/NamingPreview';
-import { ENABLED_QUESTIONS } from '../src/data/questionCollections';
+import {
+  loadDiffPreviewComponent,
+  loadNamingPreviewComponent,
+} from '../src/components/previews/previewRegistry';
+import { loadEnabledQuestions } from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
+
+const ENABLED_QUESTIONS = await loadEnabledQuestions();
 
 const args = process.argv.slice(2);
 const outputDir = optionValue('--out') ?? 'contact-sheets';
@@ -38,17 +42,19 @@ function selectedQuestions() {
   return questions;
 }
 
-function renderPreview(question: QuizQuestion) {
+async function renderPreview(question: QuizQuestion) {
   if (question.kind === 'naming') {
-    const html = renderToStaticMarkup(createElement(NamingPreview, { id: question.id }));
+    const Preview = await loadNamingPreviewComponent(question);
+    const html = renderToStaticMarkup(createElement(Preview, { id: question.id }));
     return `<div class="sheet-preview"><div class="sheet-preview-title">preview</div>${html}</div>`;
   }
+  const DiffPreview = await loadDiffPreviewComponent(question);
   const before = renderToStaticMarkup(createElement(DiffPreview, { id: question.id, variant: 'before' }));
   const after = renderToStaticMarkup(createElement(DiffPreview, { id: question.id, variant: 'after' }));
   return `<div class="sheet-diff-grid"><div><div class="sheet-preview-title">Before</div>${before}</div><div><div class="sheet-preview-title">After</div>${after}</div></div>`;
 }
 
-function questionCard(question: QuizQuestion) {
+async function questionCard(question: QuizQuestion) {
   const correct = question.options.find((option) => option.id === question.correctOptionId);
   return `<section class="sheet-card" id="${escapeHtml(question.id)}">
   <header class="sheet-card-header">
@@ -58,7 +64,7 @@ function questionCard(question: QuizQuestion) {
     </div>
     <div class="sheet-meta">${escapeHtml(question.kind)} / ${escapeHtml(question.category)}</div>
   </header>
-  ${renderPreview(question)}
+  ${await renderPreview(question)}
   <details class="sheet-answer"><summary>answer</summary>${escapeHtml(correct ? `${correct.ja} / ${correct.en}` : 'missing')}</details>
 </section>`;
 }
@@ -113,7 +119,7 @@ for (let index = 0; index < questions.length; index += pageSize) {
   const pageName = `page-${String(pages.length + 1).padStart(2, '0')}.html`;
   const html = pageHtml(
     `UI Lexicon preview contact sheet ${pages.length + 1}`,
-    chunk.map(questionCard),
+    await Promise.all(chunk.map(questionCard)),
     css,
   );
   writeFileSync(path.join(outDir, pageName), html);

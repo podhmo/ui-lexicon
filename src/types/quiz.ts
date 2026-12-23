@@ -17,6 +17,7 @@ export interface QuizPhrase {
 export interface QuizQuestion {
   id: string;
   kind: 'naming' | 'diff';
+  collectionId?: string;
   category: string;
   prompt: string;
   hint?: string;
@@ -38,7 +39,17 @@ export interface QuizQuestionCollection {
   id: string;
   title: string;
   questions: QuizQuestion[];
+  questionCount?: number;
   source?: QuizCollectionSource;
+}
+
+export interface QuizQuestionCollectionDefinition {
+  id: string;
+  title: string;
+  kind: QuizQuestion['kind'];
+  questionCount: number;
+  source?: QuizCollectionSource;
+  loadQuestions: () => Promise<QuizQuestion[]>;
 }
 
 export interface SessionAnswer {

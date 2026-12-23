@@ -1,13 +1,15 @@
 import { ArrowRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { QuizCount, QuizMode } from '../types/quiz';
-import { DiffPreview } from './previews/DiffPreview';
+import { PrimaryCtaHierarchyPreview } from './previews/PrimaryCtaHierarchyPreview';
 
 interface StartScreenProps {
   mode: QuizMode;
   count: QuizCount;
   totalNaming: number;
   totalDiff: number;
+  isStarting: boolean;
+  startError: string | null;
   onModeChange: (mode: QuizMode) => void;
   onCountChange: (count: QuizCount) => void;
   onStart: () => void;
@@ -18,6 +20,8 @@ export function StartScreen({
   count,
   totalNaming,
   totalDiff,
+  isStarting,
+  startError,
   onModeChange,
   onCountChange,
   onStart,
@@ -113,11 +117,17 @@ export function StartScreen({
             <button
               type="button"
               onClick={onStart}
-              className="w-full min-h-12 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+              disabled={isStarting}
+              className="w-full min-h-12 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] disabled:cursor-wait disabled:bg-sky-400 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
             >
-              <span>クイズを始める</span>
+              <span>{isStarting ? '問題を読み込み中…' : 'クイズを始める'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+            {startError && (
+              <p role="alert" className="text-xs font-medium text-rose-700 leading-relaxed">
+                {startError}
+              </p>
+            )}
           </div>
         </section>
 
@@ -157,7 +167,7 @@ export function StartScreen({
               className="w-full text-left cursor-pointer"
               aria-label="サンプルのBeforeとAfterを切り替え"
             >
-              <DiffPreview id="d-primary-cta-hierarchy" variant={demoAfter ? 'after' : 'before'} />
+              <PrimaryCtaHierarchyPreview variant={demoAfter ? 'after' : 'before'} />
             </button>
             <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-600">
               {demoAfter

@@ -1,31 +1,13 @@
-import type { QuizQuestionCollection } from '../types/quiz';
-import { CORE_DIFF_QUESTIONS } from './diffQuestions';
-import { DIFF_QUESTIONS_EXTRA } from './diffQuestionsExtra';
-import { GENERATED200_AI_QUESTIONS } from './generated200/aiQuestions';
-import { GENERATED200_BA_PART1_QUESTIONS } from './generated200/baPart1Questions';
-import { GENERATED200_BA_PART2_QUESTIONS } from './generated200/baPart2Questions';
-import { GENERATED200_DATA_QUESTIONS } from './generated200/dataQuestions';
-import { GENERATED200_FEEDBACK_QUESTIONS } from './generated200/feedbackQuestions';
-import { GENERATED200_FORM_QUESTIONS } from './generated200/formQuestions';
-import { GENERATED200_LAYOUT_QUESTIONS } from './generated200/layoutQuestions';
-import { GENERATED200_MOTION_QUESTIONS } from './generated200/motionQuestions';
-import { GENERATED200_NAV_QUESTIONS } from './generated200/navQuestions';
-import { GENERATED200_OVERLAY_QUESTIONS } from './generated200/overlayQuestions';
-import {
-  LAYOUT_EXPANSION_PART1_QUESTIONS,
-  LAYOUT_EXPANSION_PART2_QUESTIONS,
-  LAYOUT_EXPANSION_PART3_QUESTIONS,
-  LAYOUT_EXPANSION_PART4_QUESTIONS,
-  LAYOUT_EXPANSION_PART5_QUESTIONS,
-  LAYOUT_EXPANSION_PART6_QUESTIONS,
-} from './layoutExpansionQuestions';
-import { CORE_NAMING_QUESTIONS } from './namingQuestions';
-import { NAMING_QUESTIONS_EXTRA } from './namingQuestionsExtra';
-import { NAMING_LAYOUT_QUESTIONS } from './namingLayoutQuestions';
+import type {
+  QuizMode,
+  QuizQuestion,
+  QuizQuestionCollection,
+  QuizQuestionCollectionDefinition,
+} from '../types/quiz';
 
 const PR7_REVISION = '6bcdc33d9641ac281ec418af1ea58c61f2ab456d';
 
-function pr7Source(fileName: string): NonNullable<QuizQuestionCollection['source']> {
+function pr7Source(fileName: string): NonNullable<QuizQuestionCollectionDefinition['source']> {
   return {
     label: 'ui_lexicon_200 dataset (PR #7)',
     url: `https://github.com/podhmo/ui-lexicon/blob/${PR7_REVISION}/src/data/generated/${fileName}`,
@@ -33,166 +15,227 @@ function pr7Source(fileName: string): NonNullable<QuizQuestionCollection['source
   };
 }
 
-export const QUESTION_COLLECTIONS: QuizQuestionCollection[] = [
+const brokFirstBatchSource: NonNullable<QuizQuestionCollectionDefinition['source']> = {
+  label: 'Brok UI open registry',
+  url: 'https://brokui.dev/r/open/registry.json',
+  license: 'MIT',
+  note: 'license=openのitemsのlayout名・説明文・preview URLを題材にし、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+};
+
+const brokExpansionSource: NonNullable<QuizQuestionCollectionDefinition['source']> = {
+  label: 'Brok UI open registry',
+  url: 'https://brokui.dev/r/open/registry.json',
+  license: 'MIT',
+  note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+};
+
+export const QUESTION_COLLECTIONS: QuizQuestionCollectionDefinition[] = [
   {
     id: 'core-naming',
     title: '基礎命名問題',
-    questions: CORE_NAMING_QUESTIONS,
+    kind: 'naming',
+    questionCount: 32,
+    loadQuestions: async () => (await import('./namingQuestions')).CORE_NAMING_QUESTIONS,
   },
   {
     id: 'extra-naming',
     title: '追加命名問題',
-    questions: NAMING_QUESTIONS_EXTRA,
+    kind: 'naming',
+    questionCount: 32,
+    loadQuestions: async () => (await import('./namingQuestionsExtra')).NAMING_QUESTIONS_EXTRA,
   },
   {
     id: 'layout-first-batch',
     title: '初期レイアウト問題 第1バッチ',
-    questions: NAMING_LAYOUT_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: 'license=openのitemsのlayout名・説明文・preview URLを題材にし、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 20,
+    source: brokFirstBatchSource,
+    loadQuestions: async () => (await import('./namingLayoutQuestions')).NAMING_LAYOUT_QUESTIONS,
   },
   {
     id: 'layout-expansion-part1',
     title: '初期レイアウト問題 拡張第1バッチ',
-    questions: LAYOUT_EXPANSION_PART1_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 30,
+    source: brokExpansionSource,
+    loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART1_QUESTIONS,
   },
   {
     id: 'layout-expansion-part2',
     title: '初期レイアウト問題 拡張第2バッチ',
-    questions: LAYOUT_EXPANSION_PART2_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 30,
+    source: brokExpansionSource,
+    loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART2_QUESTIONS,
   },
   {
     id: 'layout-expansion-part3',
     title: '初期レイアウト問題 拡張第3バッチ',
-    questions: LAYOUT_EXPANSION_PART3_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 30,
+    source: brokExpansionSource,
+    loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART3_QUESTIONS,
   },
   {
     id: 'layout-expansion-part4',
     title: '初期レイアウト問題 拡張第4バッチ',
-    questions: LAYOUT_EXPANSION_PART4_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 30,
+    source: brokExpansionSource,
+    loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART4_QUESTIONS,
   },
   {
     id: 'layout-expansion-part5',
     title: '初期レイアウト問題 拡張第5バッチ',
-    questions: LAYOUT_EXPANSION_PART5_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 30,
+    source: brokExpansionSource,
+    loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART5_QUESTIONS,
   },
   {
     id: 'layout-expansion-part6',
     title: '初期レイアウト問題 拡張第6バッチ',
-    questions: LAYOUT_EXPANSION_PART6_QUESTIONS,
-    source: {
-      label: 'Brok UI open registry',
-      url: 'https://brokui.dev/r/open/registry.json',
-      license: 'MIT',
-      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
-    },
+    kind: 'naming',
+    questionCount: 30,
+    source: brokExpansionSource,
+    loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART6_QUESTIONS,
   },
   {
     id: 'generated200-layout',
     title: 'PR #7 レイアウト命名問題',
-    questions: GENERATED200_LAYOUT_QUESTIONS,
+    kind: 'naming',
+    questionCount: 12,
     source: pr7Source('layoutQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/layoutQuestions')).GENERATED200_LAYOUT_QUESTIONS,
   },
   {
     id: 'generated200-nav',
     title: 'PR #7 ナビゲーション命名問題',
-    questions: GENERATED200_NAV_QUESTIONS,
+    kind: 'naming',
+    questionCount: 12,
     source: pr7Source('navQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/navQuestions')).GENERATED200_NAV_QUESTIONS,
   },
   {
     id: 'generated200-form',
     title: 'PR #7 入力・フォーム命名問題',
-    questions: GENERATED200_FORM_QUESTIONS,
+    kind: 'naming',
+    questionCount: 19,
     source: pr7Source('formQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/formQuestions')).GENERATED200_FORM_QUESTIONS,
   },
   {
     id: 'generated200-overlay',
     title: 'PR #7 モーダル・メニュー命名問題',
-    questions: GENERATED200_OVERLAY_QUESTIONS,
+    kind: 'naming',
+    questionCount: 12,
     source: pr7Source('overlayQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/overlayQuestions')).GENERATED200_OVERLAY_QUESTIONS,
   },
   {
     id: 'generated200-feedback',
     title: 'PR #7 通知・状態表示命名問題',
-    questions: GENERATED200_FEEDBACK_QUESTIONS,
+    kind: 'naming',
+    questionCount: 15,
     source: pr7Source('feedbackQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/feedbackQuestions')).GENERATED200_FEEDBACK_QUESTIONS,
   },
   {
     id: 'generated200-data',
     title: 'PR #7 データ表示命名問題',
-    questions: GENERATED200_DATA_QUESTIONS,
+    kind: 'naming',
+    questionCount: 16,
     source: pr7Source('dataQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/dataQuestions')).GENERATED200_DATA_QUESTIONS,
   },
   {
     id: 'generated200-motion',
     title: 'PR #7 モーション命名問題',
-    questions: GENERATED200_MOTION_QUESTIONS,
+    kind: 'naming',
+    questionCount: 16,
     source: pr7Source('motionQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/motionQuestions')).GENERATED200_MOTION_QUESTIONS,
   },
   {
     id: 'generated200-ai',
     title: 'PR #7 オンボーディング・AI UI命名問題',
-    questions: GENERATED200_AI_QUESTIONS,
+    kind: 'naming',
+    questionCount: 20,
     source: pr7Source('aiQuestions.ts'),
+    loadQuestions: async () => (await import('./generated200/aiQuestions')).GENERATED200_AI_QUESTIONS,
   },
   {
     id: 'core-diff',
     title: '基礎Before/After問題',
-    questions: CORE_DIFF_QUESTIONS,
+    kind: 'diff',
+    questionCount: 24,
+    loadQuestions: async () => (await import('./diffQuestions')).CORE_DIFF_QUESTIONS,
   },
   {
     id: 'extra-diff',
     title: '追加Before/After問題',
-    questions: DIFF_QUESTIONS_EXTRA,
+    kind: 'diff',
+    questionCount: 24,
+    loadQuestions: async () => (await import('./diffQuestionsExtra')).DIFF_QUESTIONS_EXTRA,
   },
   {
     id: 'generated200-ba-part1',
     title: 'PR #7 Before/After問題 第1バッチ',
-    questions: GENERATED200_BA_PART1_QUESTIONS,
+    kind: 'diff',
+    questionCount: 20,
     source: pr7Source('baPart1Questions.ts'),
+    loadQuestions: async () => (await import('./generated200/baPart1Questions')).GENERATED200_BA_PART1_QUESTIONS,
   },
   {
     id: 'generated200-ba-part2',
     title: 'PR #7 Before/After問題 第2バッチ',
-    questions: GENERATED200_BA_PART2_QUESTIONS,
+    kind: 'diff',
+    questionCount: 20,
     source: pr7Source('baPart2Questions.ts'),
+    loadQuestions: async () => (await import('./generated200/baPart2Questions')).GENERATED200_BA_PART2_QUESTIONS,
   },
 ];
 
-export const ENABLED_QUESTIONS = QUESTION_COLLECTIONS.flatMap((collection) => collection.questions);
-export const ENABLED_NAMING_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'naming');
-export const ENABLED_DIFF_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'diff');
+export const ENABLED_NAMING_QUESTION_COUNT = QUESTION_COLLECTIONS.filter(
+  (collection) => collection.kind === 'naming',
+).reduce((total, collection) => total + collection.questionCount, 0);
+export const ENABLED_DIFF_QUESTION_COUNT = QUESTION_COLLECTIONS.filter(
+  (collection) => collection.kind === 'diff',
+).reduce((total, collection) => total + collection.questionCount, 0);
+export const ENABLED_QUESTION_COUNT = ENABLED_NAMING_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT;
+
+export function questionCollectionsForMode(mode: QuizMode): QuizQuestionCollectionDefinition[] {
+  return mode === 'mixed'
+    ? QUESTION_COLLECTIONS
+    : QUESTION_COLLECTIONS.filter((collection) => collection.kind === mode);
+}
+
+async function loadCollectionQuestions(
+  collection: QuizQuestionCollectionDefinition,
+): Promise<QuizQuestion[]> {
+  const questions = await collection.loadQuestions();
+  return questions.map((question) => ({ ...question, collectionId: collection.id }));
+}
+
+export async function loadQuestionsForCollections(
+  collections: readonly QuizQuestionCollectionDefinition[],
+): Promise<QuizQuestion[]> {
+  const groups = await Promise.all(collections.map((collection) => loadCollectionQuestions(collection)));
+  return groups.flat();
+}
+
+export async function loadEnabledQuestions(mode: QuizMode = 'mixed'): Promise<QuizQuestion[]> {
+  return loadQuestionsForCollections(questionCollectionsForMode(mode));
+}
+
+export async function loadQuestionCollections(): Promise<QuizQuestionCollection[]> {
+  return Promise.all(
+    QUESTION_COLLECTIONS.map(async (collection) => ({
+      id: collection.id,
+      title: collection.title,
+      source: collection.source,
+      questionCount: collection.questionCount,
+      questions: await loadCollectionQuestions(collection),
+    })),
+  );
+}

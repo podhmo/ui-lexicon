@@ -1,4 +1,6 @@
-import { QUESTION_COLLECTIONS } from '../src/data/questionCollections';
+import { loadQuestionCollections } from '../src/data/questionCollections';
+
+const QUESTION_COLLECTIONS = await loadQuestionCollections();
 
 function escapeCell(value: string) {
   return value.replace(/\|/g, '\\|').replace(/\n/g, ' ');
