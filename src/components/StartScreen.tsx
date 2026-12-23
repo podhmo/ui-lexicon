@@ -8,6 +8,8 @@ interface StartScreenProps {
   count: QuizCount;
   totalNaming: number;
   totalDiff: number;
+  isStarting: boolean;
+  startError: string | null;
   onModeChange: (mode: QuizMode) => void;
   onCountChange: (count: QuizCount) => void;
   onStart: () => void;
@@ -18,6 +20,8 @@ export function StartScreen({
   count,
   totalNaming,
   totalDiff,
+  isStarting,
+  startError,
   onModeChange,
   onCountChange,
   onStart,
@@ -113,11 +117,17 @@ export function StartScreen({
             <button
               type="button"
               onClick={onStart}
-              className="w-full min-h-12 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+              disabled={isStarting}
+              className="w-full min-h-12 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] disabled:cursor-wait disabled:bg-sky-400 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
             >
-              <span>クイズを始める</span>
+              <span>{isStarting ? '問題を読み込み中…' : 'クイズを始める'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+            {startError && (
+              <p role="alert" className="text-xs font-medium text-rose-700 leading-relaxed">
+                {startError}
+              </p>
+            )}
           </div>
         </section>
 

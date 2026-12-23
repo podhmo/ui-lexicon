@@ -2,13 +2,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DiffPreview } from '../src/components/previews/DiffPreview';
 import { NamingPreview } from '../src/components/previews/NamingPreview';
-import {
-  ENABLED_DIFF_QUESTIONS,
-  ENABLED_NAMING_QUESTIONS,
-  ENABLED_QUESTIONS,
-  QUESTION_COLLECTIONS,
-} from '../src/data/questionCollections';
+import { loadQuestionCollections } from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
+
+const QUESTION_COLLECTIONS = await loadQuestionCollections();
+const ENABLED_QUESTIONS = QUESTION_COLLECTIONS.flatMap((collection) => collection.questions);
+const ENABLED_NAMING_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'naming');
+const ENABLED_DIFF_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'diff');
 
 interface Issue {
   id: string;
@@ -41,6 +41,13 @@ function validateCollections() {
     collectionIds.add(collection.id);
     if (!collection.title.trim()) issue(collection.id, 'error', 'collection title is empty');
     if (collection.questions.length === 0) issue(collection.id, 'warning', 'collection has no questions');
+    if (collection.questionCount !== collection.questions.length) {
+      issue(
+        collection.id,
+        'error',
+        `declared questionCount ${collection.questionCount} does not match loaded questions ${collection.questions.length}`,
+      );
+    }
   }
 }
 

@@ -3,11 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { QuizScreen } from './components/QuizScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { StartScreen } from './components/StartScreen';
-import { ENABLED_DIFF_QUESTIONS, ENABLED_NAMING_QUESTIONS } from './data/questionCollections';
+import {
+  ENABLED_DIFF_QUESTION_COUNT,
+  ENABLED_NAMING_QUESTION_COUNT,
+  loadQuestionsForCollections,
+  questionCollectionsForMode,
+} from './data/questionCollections';
 import type {
   CompareViewMode,
   QuizCount,
@@ -15,6 +20,7 @@ import type {
   QuizOption,
   QuizPreferences,
   QuizQuestion,
+  QuizQuestionCollectionDefinition,
   SessionAnswer,
 } from './types/quiz';
 
@@ -29,17 +35,61 @@ function shuffle<T>(arr: readonly T[]): T[] {
   return copy;
 }
 
-function buildSessionQueue(mode: QuizMode, count: QuizCount): QuizQuestion[] {
-  const pool =
-    mode === 'naming'
-      ? ENABLED_NAMING_QUESTIONS
-      : mode === 'diff'
-        ? ENABLED_DIFF_QUESTIONS
-        : [...ENABLED_NAMING_QUESTIONS, ...ENABLED_DIFF_QUESTIONS];
+interface CollectionAllocation {
+  collection: QuizQuestionCollectionDefinition;
+  sampleCount: number;
+}
 
-  const picked = count === 'all' ? shuffle(pool) : shuffle(pool).slice(0, count);
+function allocateCollections(
+  collections: readonly QuizQuestionCollectionDefinition[],
+  count: number,
+): CollectionAllocation[] {
+  const remaining = collections.map((collection) => ({
+    collection,
+    remainingCount: collection.questionCount,
+  }));
+  let remainingTotal = remaining.reduce((total, item) => total + item.remainingCount, 0);
+  const allocations = new Map<string, CollectionAllocation>();
 
-  return picked.map((q) => {
+  for (let index = 0; index < count && remainingTotal > 0; index += 1) {
+    let target = Math.random() * remainingTotal;
+    for (let itemIndex = 0; itemIndex < remaining.length; itemIndex += 1) {
+      const item = remaining[itemIndex];
+      target -= item.remainingCount;
+      if (target >= 0) continue;
+
+      const allocation = allocations.get(item.collection.id) ?? {
+        collection: item.collection,
+        sampleCount: 0,
+      };
+      allocation.sampleCount += 1;
+      allocations.set(item.collection.id, allocation);
+
+      item.remainingCount -= 1;
+      remainingTotal -= 1;
+      if (item.remainingCount === 0) remaining.splice(itemIndex, 1);
+      break;
+    }
+  }
+
+  return [...allocations.values()];
+}
+
+async function loadSessionQuestions(mode: QuizMode, count: QuizCount): Promise<QuizQuestion[]> {
+  const collections = questionCollectionsForMode(mode);
+  if (count === 'all') return loadQuestionsForCollections(collections);
+
+  const groups = await Promise.all(
+    allocateCollections(collections, count).map(async ({ collection, sampleCount }) => {
+      const questions = await loadQuestionsForCollections([collection]);
+      return shuffle(questions).slice(0, sampleCount);
+    }),
+  );
+  return groups.flat();
+}
+
+function buildSessionQueue(questions: QuizQuestion[]): QuizQuestion[] {
+  return shuffle(questions).map((q) => {
     const shuffledOptions = shuffle(q.options) as [QuizOption, QuizOption, QuizOption, QuizOption];
     return { ...q, options: shuffledOptions };
   });
@@ -75,6 +125,9 @@ export default function App() {
   const [answers, setAnswers] = useState<SessionAnswer[]>([]);
   const [compareViewMode, setCompareViewMode] = useState<CompareViewMode>('toggle');
   const [showAfter, setShowAfter] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const startRequestRef = useRef(0);
 
   const currentQuestion = queue[currentIndex] ?? null;
 
@@ -89,16 +142,34 @@ export default function App() {
 
   const startSession = useCallback(
     (targetMode: QuizMode = mode, targetCount: QuizCount = count) => {
-      const nextQueue = buildSessionQueue(targetMode, targetCount);
-      setQueue(nextQueue);
-      setCurrentIndex(0);
-      setSelectedOptionId(null);
-      setAnswers([]);
-      setShowAfter(false);
-      setScreen('quiz');
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (isStarting) return;
+      const requestId = startRequestRef.current + 1;
+      startRequestRef.current = requestId;
+      setIsStarting(true);
+      setStartError(null);
+
+      void loadSessionQuestions(targetMode, targetCount)
+        .then((questions) => {
+          if (startRequestRef.current !== requestId) return;
+          const nextQueue = buildSessionQueue(questions);
+          setQueue(nextQueue);
+          setCurrentIndex(0);
+          setSelectedOptionId(null);
+          setAnswers([]);
+          setShowAfter(false);
+          setScreen('quiz');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        })
+        .catch((error: unknown) => {
+          if (startRequestRef.current !== requestId) return;
+          console.error('failed to load quiz questions', error);
+          setStartError('問題データを読み込めませんでした。通信状況を確認してもう一度試してください。');
+        })
+        .finally(() => {
+          if (startRequestRef.current === requestId) setIsStarting(false);
+        });
     },
-    [mode, count],
+    [mode, count, isStarting],
   );
 
   const handleSelectOption = useCallback(
@@ -198,7 +269,7 @@ export default function App() {
 
         {screen === 'start' && (
           <span className="text-xs text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
-            全{ENABLED_NAMING_QUESTIONS.length + ENABLED_DIFF_QUESTIONS.length}問
+            全{ENABLED_NAMING_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT}問
           </span>
         )}
       </header>
@@ -207,8 +278,10 @@ export default function App() {
         <StartScreen
           mode={mode}
           count={count}
-          totalNaming={ENABLED_NAMING_QUESTIONS.length}
-          totalDiff={ENABLED_DIFF_QUESTIONS.length}
+          totalNaming={ENABLED_NAMING_QUESTION_COUNT}
+          totalDiff={ENABLED_DIFF_QUESTION_COUNT}
+          isStarting={isStarting}
+          startError={startError}
           onModeChange={setMode}
           onCountChange={setCount}
           onStart={() => startSession(mode, count)}

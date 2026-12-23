@@ -4,8 +4,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DiffPreview } from '../src/components/previews/DiffPreview';
 import { NamingPreview } from '../src/components/previews/NamingPreview';
-import { ENABLED_QUESTIONS } from '../src/data/questionCollections';
+import { loadEnabledQuestions } from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
+
+const ENABLED_QUESTIONS = await loadEnabledQuestions();
 
 const args = process.argv.slice(2);
 const outputDir = optionValue('--out') ?? 'contact-sheets';
