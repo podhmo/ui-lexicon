@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { GENERATED_NAMING_ADDITION_PREVIEWS } from './generated';
 import { NamingPreviewExtra } from './NamingPreviewExtra';
 
 interface NamingPreviewProps {
@@ -888,7 +889,10 @@ export function NamingPreview({ id }: NamingPreviewProps) {
         </Frame>
       );
 
-    default:
+    default: {
+      const generatedPreview = GENERATED_NAMING_ADDITION_PREVIEWS[id];
+      if (generatedPreview) return <>{generatedPreview()}</>;
       return <NamingPreviewExtra id={id} />;
+    }
   }
 }

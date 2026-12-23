@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Inbox, Settings, Trash2 } from 'lucide-react';
 import { DiffPreviewExtra } from './DiffPreviewExtra';
+import { GENERATED_DIFF_PREVIEWS } from './generated';
 
 interface DiffPreviewProps {
   id: string;
@@ -610,7 +611,10 @@ export function DiffPreview({ id, variant }: DiffPreviewProps) {
         </CardShell>
       );
 
-    default:
+    default: {
+      const generatedPreview = GENERATED_DIFF_PREVIEWS[id];
+      if (generatedPreview) return <>{generatedPreview({ variant })}</>;
       return <DiffPreviewExtra id={id} variant={variant} />;
+    }
   }
 }

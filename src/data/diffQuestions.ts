@@ -1,5 +1,6 @@
 import type { QuizQuestion } from '../types/quiz';
 import { DIFF_QUESTIONS_EXTRA } from './diffQuestionsExtra';
+import { GENERATED_DIFF_QUESTIONS } from './generatedQuestions';
 
 export const DIFF_QUESTIONS: QuizQuestion[] = [
   // 階層・視線誘導 (6)
@@ -466,4 +467,5 @@ export const DIFF_QUESTIONS: QuizQuestion[] = [
     ],
   },
   ...DIFF_QUESTIONS_EXTRA,
+  ...GENERATED_DIFF_QUESTIONS,
 ];

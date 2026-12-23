@@ -1,7 +1,8 @@
 import type { QuizQuestion } from '../types/quiz';
+import { NORMALIZED_GENERATED_NAMING_QUESTIONS } from './generatedQuestions';
 import { NAMING_QUESTIONS_EXTRA } from './namingQuestionsExtra';
 
-export const NAMING_QUESTIONS: QuizQuestion[] = [
+const EXISTING_NAMING_QUESTIONS: QuizQuestion[] = [
   // レイアウト構造 (7)
   {
     id: 'n-bento-grid',
@@ -588,4 +589,16 @@ export const NAMING_QUESTIONS: QuizQuestion[] = [
     ],
   },
   ...NAMING_QUESTIONS_EXTRA,
+];
+
+const EXISTING_NAMING_IDS = new Set(EXISTING_NAMING_QUESTIONS.map((question) => question.id));
+
+export const GENERATED_NAMING_ADDITIONS: QuizQuestion[] =
+  NORMALIZED_GENERATED_NAMING_QUESTIONS.filter(
+    (question) => !EXISTING_NAMING_IDS.has(question.id),
+  );
+
+export const NAMING_QUESTIONS: QuizQuestion[] = [
+  ...EXISTING_NAMING_QUESTIONS,
+  ...GENERATED_NAMING_ADDITIONS,
 ];
