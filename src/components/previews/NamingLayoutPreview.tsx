@@ -10,7 +10,6 @@ import {
   Phone,
   Search,
   ShieldCheck,
-  ShoppingCart,
   Star,
   User,
   Zap,
@@ -22,7 +21,7 @@ interface NamingLayoutPreviewProps {
 
 function Frame({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`w-full max-w-[380px] mx-auto bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs ${className}`}>
+    <div className={`w-full max-w-[380px] mx-auto border border-slate-200 rounded-xl overflow-hidden shadow-xs ${className}`}>
       {children}
     </div>
   );
@@ -93,23 +92,25 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
     case 'n-sticky-feature-media':
       return (
         <Frame className="p-3 bg-slate-50">
-          <div className="grid grid-cols-2 gap-3 h-[190px]">
-            <div className="self-start rounded-xl bg-slate-900 text-white p-3 h-[132px] flex flex-col justify-between border-2 border-sky-400/60">
-              <div className="h-2 w-14 bg-sky-300 rounded" />
-              <div className="space-y-1.5">
-                <div className="h-2 w-20 bg-white/85 rounded" />
-                <div className="h-1.5 w-16 bg-white/35 rounded" />
-              </div>
-              <div className="text-[9px] text-sky-200">固定中</div>
-            </div>
-            <div className="space-y-2 overflow-hidden">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="rounded-lg bg-white border border-slate-200 p-2.5 space-y-1.5">
-                  <div className="h-2 w-16 bg-slate-700 rounded" />
-                  <Line className="w-full" />
-                  <Line className="w-4/5" />
+          <div className="h-[190px] overflow-y-auto rounded-lg" tabIndex={0} aria-label="機能説明だけをスクロールできるプレビュー">
+            <div className="grid grid-cols-2 gap-3 items-start p-1">
+              <div className="sticky top-0 self-start rounded-xl bg-slate-900 text-white p-3 h-[132px] flex flex-col justify-between border-2 border-sky-400/60">
+                <div className="h-2 w-14 bg-sky-300 rounded" />
+                <div className="space-y-1.5">
+                  <div className="h-2 w-20 bg-white/85 rounded" />
+                  <div className="h-1.5 w-16 bg-white/35 rounded" />
                 </div>
-              ))}
+                <div className="text-[9px] text-sky-200">固定中</div>
+              </div>
+              <div className="space-y-2">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="rounded-lg bg-white border border-slate-200 p-2.5 space-y-1.5">
+                    <div className="h-2 w-16 bg-slate-700 rounded" />
+                    <Line className="w-full" />
+                    <Line className="w-4/5" />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </Frame>
@@ -136,7 +137,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-search-centered-app-bar':
       return (
-        <Frame>
+        <Frame className="bg-white">
           <div className="h-12 px-3 flex items-center gap-2 border-b border-slate-200 bg-white">
             <span className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center text-[10px] font-bold">U</span>
             <div className="flex-1 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center px-2.5 gap-2">
@@ -205,7 +206,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-integration-settings-list':
       return (
-        <Frame>
+        <Frame className="bg-white">
           <div className="p-3 border-b border-slate-200 flex items-center gap-2 bg-slate-50">
             <Search className="w-3.5 h-3.5 text-slate-400" />
             <Line className="w-28" />
@@ -254,7 +255,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-editorial-product-hero':
       return (
-        <Frame>
+        <Frame className="bg-white">
           <div className="grid grid-cols-[44%_1fr] h-[190px]">
             <div className="p-4 flex flex-col justify-center bg-white">
               <Pill active>SALE</Pill>
@@ -274,16 +275,16 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-team-directory-rows':
       return (
-        <Frame>
+        <Frame className="bg-white">
           {[
-            ['YK', 'CEO', true],
-            ['SA', 'Design', false],
-            ['MT', 'Engineer', false],
-          ].map(([label, role, first]) => (
+            ['YK', '山田 例子', 'CEO', true],
+            ['SA', '佐藤 茜', 'Design', false],
+            ['MT', '三浦 拓海', 'Engineer', false],
+          ].map(([label, name, role, first]) => (
             <div key={String(label)} className={`p-3 flex items-center gap-3 ${first ? '' : 'border-t border-slate-100'}`}>
               <Avatar label={String(label)} />
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5"><span className="text-[11px] font-semibold text-slate-900">山田 例子</span><Pill>{String(role)}</Pill></div>
+                <div className="flex items-center gap-1.5"><span className="text-[11px] font-semibold text-slate-900">{String(name)}</span><Pill>{String(role)}</Pill></div>
                 <Line className="mt-1.5 w-36" />
               </div>
               <div className="flex gap-1"><Globe className="w-3.5 h-3.5 text-slate-400" /><Mail className="w-3.5 h-3.5 text-slate-400" /></div>
@@ -294,7 +295,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-centered-footer':
       return (
-        <Frame className="p-5 text-center space-y-3">
+        <Frame className="p-5 text-center space-y-3 bg-white">
           <div className="text-xl font-black tracking-tight text-slate-900">BRAND</div>
           <div className="flex justify-center gap-3 text-[10px] text-slate-600"><span>製品</span><span>料金</span><span>事例</span><span>会社</span></div>
           <div className="flex justify-center gap-2"><Globe className="w-4 h-4 text-slate-400" /><Github className="w-4 h-4 text-slate-400" /><Mail className="w-4 h-4 text-slate-400" /></div>
@@ -308,9 +309,9 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
         <Frame className="p-4 overflow-hidden bg-slate-50">
           <div className="text-center text-[10px] font-medium text-slate-500 mb-3">連携サービス</div>
           <div className="relative">
-            <div className="flex gap-2 w-max animate-pulse">
-              {['ACME', 'North', 'Kite', 'Mono', 'Orbit', 'Luma'].map((n) => (
-                <span key={n} className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-500 whitespace-nowrap">{n}</span>
+            <div className="flex gap-2 w-max animate-logo-marquee">
+              {[...['ACME', 'North', 'Kite', 'Mono', 'Orbit', 'Luma'], ...['ACME', 'North', 'Kite', 'Mono', 'Orbit', 'Luma']].map((n, i) => (
+                <span key={`${n}-${i}`} aria-hidden={i >= 6} className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-500 whitespace-nowrap">{n}</span>
               ))}
             </div>
             <div className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 to-transparent" />
@@ -328,7 +329,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
               <div className="text-sm font-bold">設計レビューを始めませんか？</div>
               <div className="text-[10px] text-slate-300">5分で最初の画面を共有できます。</div>
             </div>
-            <div className="flex gap-2 shrink-0"><FakeButton primary>無料開始</FakeButton><FakeButton className="bg-transparent text-white border-white/30">資料</FakeButton></div>
+            <div className="flex gap-2 shrink-0"><FakeButton primary>無料開始</FakeButton><FakeButton>資料</FakeButton></div>
           </div>
         </Frame>
       );
@@ -367,7 +368,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-channel-distribution-bars':
       return (
-        <Frame className="p-4 space-y-3">
+        <Frame className="p-4 space-y-3 bg-white">
           <div className="flex items-center justify-between"><span className="text-xs font-bold text-slate-900">流入チャネル</span><Pill>30日</Pill></div>
           {[
             ['検索', '42%', 'w-[86%]'],
@@ -437,7 +438,7 @@ export function NamingLayoutPreview({ id }: NamingLayoutPreviewProps) {
 
     case 'n-link-in-bio-card':
       return (
-        <Frame className="max-w-[300px]">
+        <Frame className="max-w-[300px] bg-white">
           <div className="h-16 bg-gradient-to-r from-sky-400 to-indigo-500" />
           <div className="px-4 pb-4 -mt-6 text-center">
             <Avatar label="UI" className="mx-auto ring-4 ring-white w-12 h-12" />

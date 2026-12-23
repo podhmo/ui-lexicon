@@ -82,8 +82,22 @@
   animation: subtleReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes logoMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-logo-marquee {
+  animation: logoMarquee 9s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-reveal {
+  .animate-reveal,
+  .animate-logo-marquee {
     animation: none;
   }
   *,
