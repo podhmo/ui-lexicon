@@ -18,6 +18,7 @@ const rows = QUESTION_COLLECTIONS.flatMap((collection) =>
       sourceLabel: collection.source?.label ?? '',
       sourceUrl: collection.source?.url ?? '',
       sourceLicense: collection.source?.license ?? '',
+      sourceNote: collection.source?.note ?? '',
     };
   }),
 );
@@ -28,7 +29,7 @@ if (process.argv.includes('--json')) {
   console.log('| collection | question | kind | category | correct | source |');
   console.log('| --- | --- | --- | --- | --- | --- |');
   for (const row of rows) {
-    const sourceParts = [row.sourceId, row.sourceLabel, row.sourceUrl, row.sourceLicense].filter(Boolean);
+    const sourceParts = [row.sourceId, row.sourceLabel, row.sourceUrl, row.sourceLicense, row.sourceNote].filter(Boolean);
     console.log(`| ${escapeCell(row.collection)} | ${escapeCell(row.question)} | ${row.kind} | ${escapeCell(row.category)} | ${escapeCell(row.correct)} | ${escapeCell(sourceParts.join(' / ') || '-')} |`);
   }
 }
