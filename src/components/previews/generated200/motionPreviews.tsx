@@ -12,9 +12,12 @@ const PREVIEW_STYLE_RULES = `
   @keyframes mp-k09w { 0%, 10% { width: 0ch; } 55%, 85% { width: 14ch; } 100% { width: 0ch; } }
   @keyframes mp-k09c { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   @keyframes mp-k10 { 0%, 24% { transform: translateY(0%); } 33%, 57% { transform: translateY(-33.333%); } 66%, 90% { transform: translateY(-66.666%); } 100% { transform: translateY(0%); } }
+  @keyframes mp-k11glyph { 0%, 28% { opacity: 1; transform: translateY(0); } 42%, 82% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes mp-k11final { 0%, 28% { opacity: 0; transform: translateY(4px); } 42%, 82% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(4px); } }
   @keyframes mp-k12a { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
   @keyframes mp-k12b { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-16px); } }
   @keyframes mp-k12c { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-28px); } }
+  @keyframes mp-k13 { 0%, 12% { opacity: 0; transform: translateY(14px); } 32%, 82% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(14px); } }
   @keyframes mp-k15 {
     0% { transform: translateX(0px); }
     35% { transform: translateX(132px); }
@@ -354,14 +357,14 @@ const MP10: React.FC = () => {
 
 const MP11: React.FC = () => {
   const chars = [
-    { ch: 'S', done: true },
-    { ch: 'Y', done: true },
-    { ch: 'S', done: true },
-    { ch: 'T', done: true },
-    { ch: '#', done: false },
-    { ch: '9', done: false },
-    { ch: '?', done: false },
-    { ch: '%', done: false },
+    { glyph: 'S', final: 'S', done: true },
+    { glyph: 'Y', final: 'Y', done: true },
+    { glyph: 'S', final: 'S', done: true },
+    { glyph: 'T', final: 'T', done: true },
+    { glyph: '#', final: 'E', done: false },
+    { glyph: '9', final: 'M', done: false },
+    { glyph: '?', final: '!', done: false },
+    { glyph: '%', final: '!', done: false },
   ];
 
   return (
@@ -371,19 +374,42 @@ const MP11: React.FC = () => {
           {chars.map((item, idx) => (
             <span
               key={idx}
-              className={`flex h-9 w-7 items-center justify-center rounded font-mono text-base font-bold ${
+              className={`relative flex h-9 w-7 items-center justify-center overflow-hidden rounded font-mono text-base font-bold ${
                 item.done
                   ? 'bg-slate-800 text-emerald-300'
-                  : 'border border-amber-500/40 bg-amber-500/10 text-amber-300'
+                  : 'border border-amber-500/40 bg-amber-500/10'
               }`}
             >
-              {item.ch}
+              {item.done ? (
+                item.final
+              ) : (
+                <>
+                  <span
+                    className="flex h-full w-full items-center justify-center text-emerald-300"
+                    style={{
+                      animation: 'mp-k11final 2.8s ease-in-out infinite',
+                      animationDelay: `${-idx * 0.17}s`,
+                    }}
+                  >
+                    {item.final}
+                  </span>
+                  <span
+                    className="absolute inset-0 flex items-center justify-center text-amber-300 opacity-0"
+                    style={{
+                      animation: 'mp-k11glyph 2.8s ease-in-out infinite',
+                      animationDelay: `${-idx * 0.17}s`,
+                    }}
+                  >
+                    {item.glyph}
+                  </span>
+                </>
+              )}
             </span>
           ))}
         </div>
         <div className="flex w-48 items-center justify-between text-[10px] font-mono text-slate-400">
           <span className="text-emerald-400">resolved</span>
-          <span className="text-amber-300">→ glyphs</span>
+          <span className="text-amber-300">glyphs → text</span>
         </div>
       </div>
     </Frame>
@@ -420,19 +446,23 @@ const MP12: React.FC = () => (
 
 const MP13: React.FC = () => {
   const blocks = [
-    { id: 'b1', cls: 'opacity-100 translate-y-0 border-emerald-200 bg-white', label: '100%' },
-    { id: 'b2', cls: 'opacity-85 translate-y-0.5 border-slate-200 bg-white', label: '85%' },
-    { id: 'b3', cls: 'opacity-45 translate-y-2 border-slate-200 bg-white/80', label: '45%' },
-    { id: 'b4', cls: 'opacity-15 translate-y-3 border-dashed border-slate-300 bg-slate-100', label: '15%' },
+    { id: 'b1', label: '+0ms' },
+    { id: 'b2', label: '+120ms' },
+    { id: 'b3', label: '+240ms' },
+    { id: 'b4', label: '+360ms' },
   ];
 
   return (
     <Frame tone="light">
       <div className="relative w-full max-w-[250px] space-y-2 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-        {blocks.map((b) => (
+        {blocks.map((b, idx) => (
           <div
             key={b.id}
-            className={`flex items-center justify-between rounded-lg border px-3 py-1.5 shadow-sm transition ${b.cls}`}
+            className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 opacity-100 shadow-sm"
+            style={{
+              animation: 'mp-k13 3.6s cubic-bezier(0.22,1,0.36,1) infinite',
+              animationDelay: `${-idx * 0.24}s`,
+            }}
           >
             <div className="h-2 w-24 rounded bg-slate-300" />
             <span className="font-mono text-[10px] text-slate-500">{b.label}</span>
