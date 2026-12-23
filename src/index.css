@@ -78,18 +78,21 @@
   }
 }
 
-.animate-reveal {
-  animation: subtleReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-reveal {
+    animation: subtleReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .animate-logo-marquee {
+    animation: logoMarquee 9s linear infinite;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-reveal {
-    animation: none;
+@keyframes logoMarquee {
+  from {
+    transform: translateX(0);
   }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  to {
+    transform: translateX(-50%);
   }
 }
