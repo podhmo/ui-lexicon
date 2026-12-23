@@ -8,7 +8,7 @@
 
 | reference | 元資料 | 現在の状態 |
 | --- | --- | --- |
-| 外部題材候補（旧PR #6系） | 公開registry・datasetから集めた候補JSON | 初期レイアウト20件は `layout-first-batch` として採用済み。残りは今後の候補母集団。 |
+| 外部題材候補（旧PR #6系） | 公開registry・datasetから集めた候補JSON | 初期レイアウト200件は `layout-first-batch` 20件と `layout-expansion-part1`〜`part6` 180件として採用済み。 |
 | 生成済み4択ドラフト（PR #7系） | `ui_lexicon_200.zip` 由来の200問ドラフト | 既存と重複しない162件を `generated200-*` collectionsとして採用済み。重複38件は既存問題側を使う。 |
 
 どちらも参照元の固定revisionは残しますが、アプリの正は採用後のcollectionと問題データです。
@@ -59,8 +59,8 @@ node scripts/collect-quiz-sources.mjs
 
 ## 200問への拡張方針
 
-- 200件の初期候補は母集団として参照するが、そのJSON自体はコミットせず、旧PR #6の固定revisionまたは再生成物を参照する。PR #7の生成済み4択ドラフトは固定revisionを出典参照とし、採用済みの162件は `generated200-*` collectionsを直接編集する。
-- 第1バッチではcanonical familyを正解名にし、variant名は正解にしない。200件へ拡張するときにvariant識別問題を混ぜるかは別途決める。
+- 200件の初期候補は母集団として参照するが、そのJSON自体はコミットせず、旧PR #6の固定revisionまたは再生成物を参照する。採用済みの180件は `layout-expansion-part1`〜`part6` collectionsを直接編集する。PR #7の生成済み4択ドラフトは固定revisionを出典参照とし、採用済みの162件は `generated200-*` collectionsを直接編集する。
+- 第1バッチではcanonical familyを正解名にした。拡張バッチでは候補固有のvariantを正解名にし、既存のgenericな正解名と意味が近い場合は、文脈・状態・操作対象まで問題文と正解名へ明示して別問題として識別できる形にする。
 - 1問1レイアウトとし、同じfamilyから複数出す場合は見た目の差が問題文だけで区別できるvariantだけに絞る。
 - naming問題として成立しにくい複合画面は、「この説明文が指すUIはどれ？」形式またはBefore/After指示問題へ回す。
 - 外部候補から新しく問題を作るときは、20〜40件単位でpreview実装と問題文レビューを行う。
