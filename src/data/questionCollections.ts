@@ -11,6 +11,14 @@ import { GENERATED200_LAYOUT_QUESTIONS } from './generated200/layoutQuestions';
 import { GENERATED200_MOTION_QUESTIONS } from './generated200/motionQuestions';
 import { GENERATED200_NAV_QUESTIONS } from './generated200/navQuestions';
 import { GENERATED200_OVERLAY_QUESTIONS } from './generated200/overlayQuestions';
+import {
+  LAYOUT_EXPANSION_PART1_QUESTIONS,
+  LAYOUT_EXPANSION_PART2_QUESTIONS,
+  LAYOUT_EXPANSION_PART3_QUESTIONS,
+  LAYOUT_EXPANSION_PART4_QUESTIONS,
+  LAYOUT_EXPANSION_PART5_QUESTIONS,
+  LAYOUT_EXPANSION_PART6_QUESTIONS,
+} from './layoutExpansionQuestions';
 import { CORE_NAMING_QUESTIONS } from './namingQuestions';
 import { NAMING_QUESTIONS_EXTRA } from './namingQuestionsExtra';
 import { NAMING_LAYOUT_QUESTIONS } from './namingLayoutQuestions';
@@ -45,6 +53,72 @@ export const QUESTION_COLLECTIONS: QuizQuestionCollection[] = [
       url: 'https://brokui.dev/r/open/registry.json',
       license: 'MIT',
       note: 'license=openのitemsのlayout名・説明文・preview URLを題材にし、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+    },
+  },
+  {
+    id: 'layout-expansion-part1',
+    title: '初期レイアウト問題 拡張第1バッチ',
+    questions: LAYOUT_EXPANSION_PART1_QUESTIONS,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+    },
+  },
+  {
+    id: 'layout-expansion-part2',
+    title: '初期レイアウト問題 拡張第2バッチ',
+    questions: LAYOUT_EXPANSION_PART2_QUESTIONS,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+    },
+  },
+  {
+    id: 'layout-expansion-part3',
+    title: '初期レイアウト問題 拡張第3バッチ',
+    questions: LAYOUT_EXPANSION_PART3_QUESTIONS,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+    },
+  },
+  {
+    id: 'layout-expansion-part4',
+    title: '初期レイアウト問題 拡張第4バッチ',
+    questions: LAYOUT_EXPANSION_PART4_QUESTIONS,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+    },
+  },
+  {
+    id: 'layout-expansion-part5',
+    title: '初期レイアウト問題 拡張第5バッチ',
+    questions: LAYOUT_EXPANSION_PART5_QUESTIONS,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
+    },
+  },
+  {
+    id: 'layout-expansion-part6',
+    title: '初期レイアウト問題 拡張第6バッチ',
+    questions: LAYOUT_EXPANSION_PART6_QUESTIONS,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: '初期レイアウト候補200件の残りを領域ごと30件に分けて転記し、previewは主旨を残した簡略な自作HTML/Tailwindです。',
     },
   },
   {
