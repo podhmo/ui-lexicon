@@ -118,14 +118,14 @@ stickyやmarqueeのような動作名はSSR render成功だけでは不十分だ
 却下した代替案:
 
 - 旧 `validate:quiz` と `jiti` を移植する案: PR #11の `validate:questions` が同等以上をカバーするため不採用。
-- `docs/data/initial-layout-candidates.json` を正の台帳として復活させる案: PR #11で事前登録の必須化は不要と判断済みなので不採用。`sourceId` とcollection sourceでtraceできる。
+- `docs/data/initial-layout-candidates.json` を正の台帳として復活させる案: PR #11で事前登録の必須化は不要と判断済みなので不採用。`sourceId` とcollection sourceでtraceできる。なお、200件のfrozen snapshot自体は今回のPRへコミットせず、旧PR #6への参照として残す。
 - 中央のswitchへ直接追加する案: batch単位で外しにくいため不採用。custom preview recordへ分けた。
 
 ## 残っていること
 
 未決定の設計論点は `layout-question-scale-mix` としてopen questionへ残す。200問へ増やすときに、canonical family中心の命名問題へvariant識別・説明文マッチング・Before/After問題をどの割合で混ぜるかは、今回の20件だけでは決められない。
 
-旧stackの `docs/data/initial-layout-candidates.json`、大規模なsource snapshot、再収集script、`docs/data/README.md` は今回の正の管理対象としては持ち込んでいない。これはPR #11の軽量なbatch運用を優先した判断である。一方で、題材ソース比較やupstream licenseの注意点は200問化時に参照価値があるため、open questionからは旧PR #6をevidenceとして参照する。200問化を始める時点で、必要な範囲だけを一時資料として再生成または移植すればよい。
+旧stackの調査成果は、正の管理対象ではなく次回収集用のfrozen referenceとして引き継いだ。具体的には `docs/data/ui-quiz-source-snapshot.json`、`docs/data/THIRD_PARTY_NOTICES.md`、再収集script、`docs/data/README.md` を残す。一方、`docs/data/initial-layout-candidates.json` はコミットせず、2026-12-23時点の200件snapshotは旧PR #6を参照する。再収集scriptは必要時に同じファイルを生成できるが、生成物も一時資料として扱う。
 
 実装上の既知の制約:
 
