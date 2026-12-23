@@ -32,7 +32,7 @@ npm run render:contact-sheets -- --ids <新規20件のID> --out /tmp/layout-cont
 npm run dev
 ```
 
-ブラウザでは `http://localhost:3000/ui-lexicon/` で名前当て84問を選び、出題文を問題データへ照合しながら正解選択肢を84問分クリックした。各問題でpreview、解説、日英フレーズ、次へ遷移を確認し、新規20件ではpreviewの寸法と表示内容も確認した。`n-sticky-feature-media` と `n-logo-marquee` ではDOM計測とボタン操作を追加した。
+ブラウザでは `http://localhost:3000/ui-lexicon/` で名前当て84問を選び、出題文を問題データへ照合しながら正解選択肢を84問分クリックした。各問題でpreview、解説、日英フレーズ、次へ遷移を確認し、新規20件ではpreviewの寸法と表示内容も確認した。`n-sticky-feature-media` と `n-logo-marquee` ではDOM計測とボタン操作を追加した。さらに別runでは84問すべてを数字キーとEnterで回答し、keyboard操作経路も確認した。
 
 ## 観測
 
@@ -73,7 +73,7 @@ problems: []
 result: 84 / 84, 正答率 100%
 ```
 
-これは「人間が初見で解けるか」の測定ではなく、出題文と問題データを照合しながら正解ボタン・解説・フレーズ・画面遷移が機能するかの確認である。
+これは「人間が初見で解けるか」の測定ではなく、出題文と問題データを照合しながら正解ボタン・解説・フレーズ・画面遷移が機能するかの確認である。clickによるrunと、数字キー+Enterによるrunはそれぞれ独立に実行し、両方とも `answered: 84`、`layoutSeen: 20`、`missingLayout: []`、`problems: []`、正答率100%だった。
 
 動作が名前に含まれる2件の計測:
 
@@ -124,6 +124,8 @@ stickyやmarqueeのような動作名はSSR render成功だけでは不十分だ
 ## 残っていること
 
 未決定の設計論点は `layout-question-scale-mix` としてopen questionへ残す。200問へ増やすときに、canonical family中心の命名問題へvariant識別・説明文マッチング・Before/After問題をどの割合で混ぜるかは、今回の20件だけでは決められない。
+
+旧stackの `docs/data/initial-layout-candidates.json`、大規模なsource snapshot、再収集script、`docs/data/README.md` は今回の正の管理対象としては持ち込んでいない。これはPR #11の軽量なbatch運用を優先した判断である。一方で、題材ソース比較やupstream licenseの注意点は200問化時に参照価値があるため、open questionからは旧PR #6をevidenceとして参照する。200問化を始める時点で、必要な範囲だけを一時資料として再生成または移植すればよい。
 
 実装上の既知の制約:
 
