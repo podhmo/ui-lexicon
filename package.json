@@ -10,7 +10,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "validate:questions": "tsx scripts/validate-questions.tsx",
-    "validate:candidates": "node scripts/validate-question-candidates.mjs",
+    "trace:questions": "tsx scripts/trace-questions.ts",
     "render:contact-sheets": "tsx scripts/render-preview-contact-sheets.tsx"
   },
   "dependencies": {
