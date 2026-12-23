@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { NamingLayoutPreview } from './NamingLayoutPreview';
 
 function Frame({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
@@ -707,10 +708,7 @@ export function NamingPreviewExtra({ id }: { id: string }) {
 
     default:
       return (
-        <Frame className="p-6 text-center text-xs text-slate-500">
-          <Bell className="w-4 h-4 mx-auto mb-1 text-slate-400" />
-          プレビュー
-        </Frame>
+        <NamingLayoutPreview id={id} />
       );
   }
 }

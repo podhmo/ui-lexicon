@@ -1,5 +1,6 @@
 import type { QuizQuestion } from '../types/quiz';
 import { NAMING_QUESTIONS_EXTRA } from './namingQuestionsExtra';
+import { NAMING_LAYOUT_QUESTIONS } from './namingLayoutQuestions';
 
 export const NAMING_QUESTIONS: QuizQuestion[] = [
   // レイアウト構造 (7)
@@ -588,4 +589,5 @@ export const NAMING_QUESTIONS: QuizQuestion[] = [
     ],
   },
   ...NAMING_QUESTIONS_EXTRA,
+  ...NAMING_LAYOUT_QUESTIONS,
 ];

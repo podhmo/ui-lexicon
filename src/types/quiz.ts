@@ -21,6 +21,7 @@ export interface QuizQuestion {
   prompt: string;
   hint?: string;
   correctOptionId: string;
+  sourceId?: string;
   options: [QuizOption, QuizOption, QuizOption, QuizOption];
   explanation: string;
   phrases: QuizPhrase[];
