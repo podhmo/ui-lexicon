@@ -1,0 +1,59 @@
+name: Question candidate
+description: 新しいクイズ問題の題材を候補プールへ登録する
+title: "candidate: "
+body:
+  - type: input
+    id: candidate_id
+    attributes:
+      label: 候補ID
+      description: docs/data の候補JSONで使う安定ID。未確定なら仮IDでよい。
+      placeholder: brokui-hero-search
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 問題種別
+      options:
+        - naming
+        - diff
+        - undecided
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 出典URL
+      description: 構造や説明文を確認できる一次情報のURL。
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: ライセンス / 再利用条件
+      description: 不明なら「不明」と書く。再利用条件が不明な素材はコピーしない。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 構造・挙動の根拠
+      description: 出典にある説明、画面構成、動作。クイズ化するときに必要な特徴を書く。
+      placeholder: ヘッダー直下に検索入力があり、結果カードが下部に続く。Hero Search系。
+    validations:
+      required: true
+  - type: input
+    id: correct_answer
+    attributes:
+      label: 正解候補
+      description: canonical familyかvariantか未確定なら、その旨も書く。
+  - type: textarea
+    id: distractors
+    attributes:
+      label: 誤答候補
+      description: 同じ大分類だが構造が違う語を3件程度書く。
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足
+      description: 類似候補、既存問題との重複、preview化で注意したい点など。

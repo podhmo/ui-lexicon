@@ -1,0 +1,58 @@
+name: Question quality
+description: 実装済みクイズ問題の品質問題を記録する
+title: "quality: "
+body:
+  - type: input
+    id: question_id
+    attributes:
+      label: 問題ID
+      description: src/data にある問題ID。複数ある場合はカンマ区切り。
+      placeholder: n-bento-grid
+    validations:
+      required: true
+  - type: dropdown
+    id: problem_type
+    attributes:
+      label: 問題の種類
+      options:
+        - 正解が間違っている・曖昧
+        - previewが正解名の構造を表していない
+        - Before/Afterの差分が分かりにくい
+        - 誤答が弱い・誤答も正解に見える
+        - 日本語または英語が不自然
+        - mobile表示・レスポンシブ表示の問題
+        - アクセシビリティの問題
+        - 出典・ライセンスの問題
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の問題
+      description: 何が品質上の問題か。観測した表示や操作結果を書く。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する状態
+      description: 正解・preview・説明がどうあるべきか。修正案があれば書く。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現方法 / 確認方法
+      description: アプリ上の操作、contact sheet、validateコマンド、ブラウザ・端末情報など。
+      placeholder: npm run validate:questions / contact sheet page-02.html / iPhone Safari
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 影響度
+      options:
+        - "high: 出題として成立しない"
+        - "medium: 学習効果や操作性を損なう"
+        - "low: 表現や見た目の軽微な問題"
+    validations:
+      required: true
