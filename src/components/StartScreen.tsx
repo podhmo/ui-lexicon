@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { QuizCount, QuizMode } from '../types/quiz';
-import { DiffPreview } from './previews/DiffPreview';
+import { PrimaryCtaHierarchyPreview } from './previews/PrimaryCtaHierarchyPreview';
 
 interface StartScreenProps {
   mode: QuizMode;
@@ -167,7 +167,7 @@ export function StartScreen({
               className="w-full text-left cursor-pointer"
               aria-label="サンプルのBeforeとAfterを切り替え"
             >
-              <DiffPreview id="d-primary-cta-hierarchy" variant={demoAfter ? 'after' : 'before'} />
+              <PrimaryCtaHierarchyPreview variant={demoAfter ? 'after' : 'before'} />
             </button>
             <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-600">
               {demoAfter

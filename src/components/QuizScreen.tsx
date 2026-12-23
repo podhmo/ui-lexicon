@@ -2,7 +2,7 @@ import { ArrowRight, Check, CheckCircle2, Copy, X, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react';
 import type { CompareViewMode, QuizQuestion } from '../types/quiz';
 import { CompareStage } from './CompareStage';
-import { NamingPreview } from './previews/NamingPreview';
+import { LazyNamingPreview } from './previews/LazyQuestionPreviews';
 
 interface QuizScreenProps {
   question: QuizQuestion;
@@ -94,11 +94,11 @@ export function QuizScreen({
         <section className="lg:col-span-7 bg-slate-100/70 border border-slate-200 rounded-2xl p-4 sm:p-6 stage-grid-bg">
           {question.kind === 'naming' ? (
             <div className="py-2 sm:py-5">
-              <NamingPreview key={question.id} id={question.id} />
+              <LazyNamingPreview key={question.id} question={question} />
             </div>
           ) : (
             <CompareStage
-              id={question.id}
+              question={question}
               viewMode={compareViewMode}
               onViewModeChange={onCompareViewModeChange}
               showAfter={showAfter}

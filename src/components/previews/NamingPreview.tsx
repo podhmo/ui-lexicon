@@ -18,8 +18,6 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { CUSTOM_NAMING_PREVIEWS } from './customPreviews';
-import { NamingPreviewExtra } from './NamingPreviewExtra';
 
 interface NamingPreviewProps {
   id: string;
@@ -889,10 +887,11 @@ export function NamingPreview({ id }: NamingPreviewProps) {
         </Frame>
       );
 
-    default: {
-      const customPreview = CUSTOM_NAMING_PREVIEWS[id];
-      if (customPreview) return <>{customPreview()}</>;
-      return <NamingPreviewExtra id={id} />;
-    }
+    default:
+      return (
+        <Frame className="p-6 text-center text-xs text-slate-500">
+          プレビュー
+        </Frame>
+      );
   }
 }

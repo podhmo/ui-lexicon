@@ -1,7 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DiffPreview } from '../src/components/previews/DiffPreview';
-import { NamingPreview } from '../src/components/previews/NamingPreview';
+import {
+  loadDiffPreviewComponent,
+  loadNamingPreviewComponent,
+} from '../src/components/previews/previewRegistry';
 import { loadQuestionCollections } from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
 
@@ -97,18 +99,20 @@ function validateStructure(question: QuizQuestion) {
   }
 }
 
-function renderNaming(id: string) {
-  return renderToStaticMarkup(createElement(NamingPreview, { id }));
+async function renderNaming(question: QuizQuestion) {
+  const Preview = await loadNamingPreviewComponent(question);
+  return renderToStaticMarkup(createElement(Preview, { id: question.id }));
 }
 
-function renderDiff(id: string, variant: 'before' | 'after') {
-  return renderToStaticMarkup(createElement(DiffPreview, { id, variant }));
+async function renderDiff(question: QuizQuestion, variant: 'before' | 'after') {
+  const Preview = await loadDiffPreviewComponent(question);
+  return renderToStaticMarkup(createElement(Preview, { id: question.id, variant }));
 }
 
-function validatePreview(question: QuizQuestion) {
+async function validatePreview(question: QuizQuestion) {
   try {
     if (question.kind === 'naming') {
-      const html = renderNaming(question.id);
+      const html = await renderNaming(question);
       if (html.length < 100) issue(question.id, 'error', `naming preview is too small (${html.length} chars)`);
       if (html.includes('>プレビュー<')) issue(question.id, 'error', 'naming preview falls back to placeholder');
 
@@ -125,8 +129,8 @@ function validatePreview(question: QuizQuestion) {
         }
       }
     } else {
-      const beforeHtml = renderDiff(question.id, 'before');
-      const afterHtml = renderDiff(question.id, 'after');
+      const beforeHtml = await renderDiff(question, 'before');
+      const afterHtml = await renderDiff(question, 'after');
       if (beforeHtml.length < 100) issue(question.id, 'error', `before preview is too small (${beforeHtml.length} chars)`);
       if (afterHtml.length < 100) issue(question.id, 'error', `after preview is too small (${afterHtml.length} chars)`);
       if (beforeHtml === afterHtml) issue(question.id, 'error', 'before and after previews are identical');
@@ -144,7 +148,7 @@ for (const question of allQuestions) {
   if (seenIds.has(question.id)) issue(question.id, 'error', 'question id is duplicated');
   seenIds.add(question.id);
   validateStructure(question);
-  validatePreview(question);
+  await validatePreview(question);
 
   const correct = question.options.find((option) => option.id === question.correctOptionId);
   if (correct) {

@@ -1,10 +1,10 @@
 import { MoveHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { CompareViewMode } from '../types/quiz';
-import { DiffPreview } from './previews/DiffPreview';
+import type { CompareViewMode, QuizQuestion } from '../types/quiz';
+import { LazyDiffPreview } from './previews/LazyQuestionPreviews';
 
 interface CompareStageProps {
-  id: string;
+  question: Pick<QuizQuestion, 'id' | 'collectionId'>;
   viewMode: CompareViewMode;
   onViewModeChange: (mode: CompareViewMode) => void;
   showAfter: boolean;
@@ -12,7 +12,7 @@ interface CompareStageProps {
 }
 
 export function CompareStage({
-  id,
+  question,
   viewMode,
   onViewModeChange,
   showAfter,
@@ -24,7 +24,7 @@ export function CompareStage({
 
   useEffect(() => {
     setSplit(50);
-  }, [id]);
+  }, [question.id]);
 
   const updateSplitFromClientX = (clientX: number) => {
     const el = trackRef.current;
@@ -98,7 +98,7 @@ export function CompareStage({
             </div>
             <div className="relative">
               <div inert>
-                <DiffPreview id={id} variant={showAfter ? 'after' : 'before'} />
+                <LazyDiffPreview question={question} variant={showAfter ? 'after' : 'before'} />
               </div>
               <button
                 type="button"
@@ -149,7 +149,7 @@ export function CompareStage({
           >
             {/* Base layer: After */}
             <div aria-hidden="true">
-              <DiffPreview id={id} variant="after" />
+              <LazyDiffPreview question={question} variant="after" />
             </div>
             {/* Clipped top layer: Before */}
             <div
@@ -157,7 +157,7 @@ export function CompareStage({
               style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
               aria-hidden="true"
             >
-              <DiffPreview id={id} variant="before" />
+              <LazyDiffPreview question={question} variant="before" />
             </div>
             {/* Corner labels */}
             <span className="pointer-events-none absolute top-2 left-2.5 text-[10px] font-semibold text-slate-700 bg-white/90 px-1.5 py-0.5 rounded border border-slate-200">
@@ -194,13 +194,13 @@ export function CompareStage({
             <div className="px-3.5 py-1.5 border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-600">
               Before（修正前）
             </div>
-            <DiffPreview id={id} variant="before" />
+            <LazyDiffPreview question={question} variant="before" />
           </div>
           <div className="border border-sky-200 rounded-xl overflow-hidden bg-white">
             <div className="px-3.5 py-1.5 border-b border-sky-100 bg-sky-50/60 text-[11px] font-semibold text-sky-800">
               After（修正後）
             </div>
-            <DiffPreview id={id} variant="after" />
+            <LazyDiffPreview question={question} variant="after" />
           </div>
         </div>
       )}
@@ -211,13 +211,13 @@ export function CompareStage({
             <div className="px-3.5 py-1.5 border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-600">
               Before（修正前）
             </div>
-            <DiffPreview id={id} variant="before" />
+            <LazyDiffPreview question={question} variant="before" />
           </div>
           <div className="border border-sky-200 rounded-xl overflow-hidden bg-white">
             <div className="px-3.5 py-1.5 border-b border-sky-100 bg-sky-50/60 text-[11px] font-semibold text-sky-800">
               After（修正後）
             </div>
-            <DiffPreview id={id} variant="after" />
+            <LazyDiffPreview question={question} variant="after" />
           </div>
         </div>
       )}
