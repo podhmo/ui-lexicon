@@ -95,6 +95,8 @@ warnings: 0
 
 `npm run lint` はpassし、`npm run build` もpassしたが、JS chunkは1,035.53 kB（gzip 267.11 kB）で500 kB警告が出た。追加162件だけを対象にしたcontact sheetは14ページ生成できた。`npm run trace:questions` では `generated200-*` collectionからPR #7固定revisionの出典へたどれることを確認した。
 
+実ブラウザE2Eでは開始画面の件数、命名10問、Before/After 5問、ミックス5問、モバイル幅500px、比較モード、motion停止/再生を確認した。初回ではBefore/After切替モードのnested `<button>` と、`n-text-scramble` / `n-scroll-reveal` が静止図になる問題を検出したため修正した。修正後はnested buttonエラーが消え、両motionが動作・停止・再開し、`prefers-reduced-motion: reduce` では空白にならず静止表示になることを確認した。実タッチデバイスとSpaceキー操作は未検証である。
+
 ### schema揺れ
 
 PR #7の生成データは現行 `QuizQuestion` と一致しない表記が混在していた。PR #7では次を正規化層で吸収した。
@@ -145,4 +147,4 @@ PR #7をそのままmergeする案は不採用とする。collection基盤がな
 - 200問化するときの最終的な問題タイプ配分と正解名粒度は、open question `layout-question-scale-mix` 側で引き続き決める。
 - 問題数増加時の初期bundle分割は `TODO.md` へ登録する。今回の162件追加後は294問でJS chunkが1,035.53 kB（gzip 267.11 kB）となり、500 kB警告が出ている。
 - Before/After 40件は今回採用したが、既存 `d-*` との概念的近接は `TODO.md` の棚卸し項目で扱う。命名問題にも `n-marquee` / `n-logo-marquee` のような近接があり得る。
-- モーションpreviewは実際の動作を示すため、停止/再生controlとreduced-motion時の静止化を追加した。個別の動作品質は今後のブラウザ確認で見直す。
+- モーションpreviewは実際の動作を示すため、停止/再生controlとreduced-motion時の静止化を追加した。実ブラウザで静止だった `n-text-scramble` / `n-scroll-reveal` もアニメーション化し、reduced-motion時の静止表示を確認した。実タッチデバイスでの操作は今後の確認に残る。
