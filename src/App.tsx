@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { QuizScreen } from './components/QuizScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { StartScreen } from './components/StartScreen';
+import { CANONICAL_NAMING_QUESTION_COUNT } from './data/canonicalNamingQuestions';
 import {
   ENABLED_COMPOSITION_QUESTION_COUNT,
   ENABLED_DIFF_QUESTION_COUNT,
@@ -76,13 +77,18 @@ function allocateCollections(
   return [...allocations.values()];
 }
 
-async function loadSessionQuestions(mode: QuizMode, count: QuizCount): Promise<QuizQuestion[]> {
-  const collections = questionCollectionsForMode(mode);
-  if (count === 'all') return loadQuestionsForCollections(collections);
+async function loadSessionQuestions(
+  mode: QuizMode,
+  count: QuizCount,
+  canonicalNamingOnly: boolean,
+): Promise<QuizQuestion[]> {
+  const options = { canonicalNamingOnly };
+  const collections = questionCollectionsForMode(mode, options);
+  if (count === 'all') return loadQuestionsForCollections(collections, options);
 
   const groups = await Promise.all(
     allocateCollections(collections, count).map(async ({ collection, sampleCount }) => {
-      const questions = await loadQuestionsForCollections([collection]);
+      const questions = await loadQuestionsForCollections([collection], options);
       return shuffle(questions).slice(0, sampleCount);
     }),
   );
@@ -99,7 +105,7 @@ function buildSessionQueue(questions: QuizQuestion[]): QuizQuestion[] {
 function loadPreferences(): QuizPreferences {
   try {
     const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) return { mode: 'mixed', count: 10 };
+    if (!raw) return { mode: 'mixed', count: 10, canonicalNamingOnly: true };
     const parsed = JSON.parse(raw) as Partial<QuizPreferences>;
     const mode: QuizMode =
       parsed.mode === 'naming' ||
@@ -110,9 +116,10 @@ function loadPreferences(): QuizPreferences {
         : 'mixed';
     const count: QuizCount =
       parsed.count === 5 || parsed.count === 10 || parsed.count === 'all' ? parsed.count : 10;
-    return { mode, count };
+    const canonicalNamingOnly = parsed.canonicalNamingOnly !== false;
+    return { mode, count, canonicalNamingOnly };
   } catch {
-    return { mode: 'mixed', count: 10 };
+    return { mode: 'mixed', count: 10, canonicalNamingOnly: true };
   }
 }
 
@@ -123,6 +130,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('start');
   const [mode, setMode] = useState<QuizMode>(initialPrefs.mode);
   const [count, setCount] = useState<QuizCount>(initialPrefs.count);
+  const [canonicalNamingOnly, setCanonicalNamingOnly] = useState(initialPrefs.canonicalNamingOnly);
   const [queue, setQueue] = useState<QuizQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
@@ -137,22 +145,26 @@ export default function App() {
 
   useEffect(() => {
     try {
-      const prefs: QuizPreferences = { mode, count };
+      const prefs: QuizPreferences = { mode, count, canonicalNamingOnly };
       window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     } catch {
       // Ignore storage quota errors
     }
-  }, [mode, count]);
+  }, [mode, count, canonicalNamingOnly]);
 
   const startSession = useCallback(
-    (targetMode: QuizMode = mode, targetCount: QuizCount = count) => {
+    (
+      targetMode: QuizMode = mode,
+      targetCount: QuizCount = count,
+      targetCanonicalNamingOnly = canonicalNamingOnly,
+    ) => {
       if (isStarting) return;
       const requestId = startRequestRef.current + 1;
       startRequestRef.current = requestId;
       setIsStarting(true);
       setStartError(null);
 
-      void loadSessionQuestions(targetMode, targetCount)
+      void loadSessionQuestions(targetMode, targetCount, targetCanonicalNamingOnly)
         .then((questions) => {
           if (startRequestRef.current !== requestId) return;
           const nextQueue = buildSessionQueue(questions);
@@ -173,7 +185,7 @@ export default function App() {
           if (startRequestRef.current === requestId) setIsStarting(false);
         });
     },
-    [mode, count, isStarting],
+    [mode, count, canonicalNamingOnly, isStarting],
   );
 
   const handleSelectOption = useCallback(
@@ -233,6 +245,10 @@ export default function App() {
   }, [screen, currentQuestion, selectedOptionId, handleSelectOption, handleNext]);
 
   const correctSoFar = answers.filter((a) => a.isCorrect).length;
+  const totalEnabledQuestions =
+    (canonicalNamingOnly ? CANONICAL_NAMING_QUESTION_COUNT : ENABLED_NAMING_QUESTION_COUNT) +
+    ENABLED_COMPOSITION_QUESTION_COUNT +
+    ENABLED_DIFF_QUESTION_COUNT;
 
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900">
@@ -273,7 +289,7 @@ export default function App() {
 
         {screen === 'start' && (
           <span className="text-xs text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
-            全{ENABLED_NAMING_QUESTION_COUNT + ENABLED_COMPOSITION_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT}問
+            全{totalEnabledQuestions}問
           </span>
         )}
       </header>
@@ -283,12 +299,15 @@ export default function App() {
           mode={mode}
           count={count}
           totalNaming={ENABLED_NAMING_QUESTION_COUNT}
+          canonicalNamingOnly={canonicalNamingOnly}
+          totalCanonicalNaming={CANONICAL_NAMING_QUESTION_COUNT}
           totalComposition={ENABLED_COMPOSITION_QUESTION_COUNT}
           totalDiff={ENABLED_DIFF_QUESTION_COUNT}
           isStarting={isStarting}
           startError={startError}
           onModeChange={setMode}
           onCountChange={setCount}
+          onCanonicalNamingOnlyChange={setCanonicalNamingOnly}
           onStart={() => startSession(mode, count)}
         />
       )}
@@ -311,7 +330,7 @@ export default function App() {
       {screen === 'result' && (
         <ResultScreen
           answers={answers}
-          onRetry={() => startSession(mode, count)}
+          onRetry={() => startSession(mode, count, canonicalNamingOnly)}
           onBackToStart={handleBackToStart}
         />
       )}

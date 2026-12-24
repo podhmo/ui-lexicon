@@ -63,4 +63,5 @@ export interface SessionAnswer {
 export interface QuizPreferences {
   mode: QuizMode;
   count: QuizCount;
+  canonicalNamingOnly: boolean;
 }
