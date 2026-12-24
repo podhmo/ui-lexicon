@@ -5,6 +5,8 @@ import {
   loadNamingPreviewComponent,
 } from '../src/components/previews/previewRegistry';
 import {
+  BORDERLINE_NAMING_QUESTION_COUNT,
+  BORDERLINE_NAMING_QUESTION_IDS_BY_COLLECTION,
   CANONICAL_NAMING_QUESTION_COUNT,
   CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION,
   isCanonicalNamingQuestionId,
@@ -63,32 +65,50 @@ function validateCollections() {
   }
 }
 
-function validateCanonicalNamingAllowlist() {
+function validateNamingIdLedger(
+  ledgerName: string,
+  entriesByCollection: Record<string, readonly string[]>,
+) {
   const questionById = new Map(ENABLED_QUESTIONS.map((question) => [question.id, question]));
-  const seenCanonicalIds = new Set<string>();
+  const seenIds = new Set<string>();
 
-  for (const [collectionId, questionIds] of Object.entries(CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION)) {
+  for (const [collectionId, questionIds] of Object.entries(entriesByCollection)) {
     for (const questionId of questionIds) {
-      if (seenCanonicalIds.has(questionId)) {
-        issue(questionId, 'error', 'canonical naming question id is duplicated across collections');
+      if (seenIds.has(questionId)) {
+        issue(questionId, 'error', `${ledgerName} question id is duplicated across collections`);
       }
-      seenCanonicalIds.add(questionId);
+      seenIds.add(questionId);
 
       const question = questionById.get(questionId);
       if (!question) {
-        issue(questionId, 'error', 'canonical naming question id does not exist');
+        issue(questionId, 'error', `${ledgerName} question id does not exist`);
         continue;
       }
       if (question.kind !== 'naming') {
-        issue(questionId, 'error', 'canonical naming id points to a non-naming question');
+        issue(questionId, 'error', `${ledgerName} id points to a non-naming question`);
       }
       if (question.collectionId !== collectionId) {
         issue(
           questionId,
           'error',
-          `canonical naming collection mismatch: expected ${collectionId}, actual ${question.collectionId}`,
+          `${ledgerName} collection mismatch: expected ${collectionId}, actual ${question.collectionId}`,
         );
       }
+    }
+  }
+
+  return seenIds;
+}
+
+function validateCanonicalNamingAllowlist() {
+  const canonicalIds = validateNamingIdLedger('canonical naming', CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION);
+  const borderlineIds = validateNamingIdLedger(
+    'borderline naming',
+    BORDERLINE_NAMING_QUESTION_IDS_BY_COLLECTION,
+  );
+  for (const questionId of canonicalIds) {
+    if (borderlineIds.has(questionId)) {
+      issue(questionId, 'error', 'question id is both canonical and borderline');
     }
   }
 }
@@ -259,6 +279,7 @@ console.log(JSON.stringify({
     questions: allQuestions.length,
     naming: ENABLED_NAMING_QUESTIONS.length,
     canonicalNaming: CANONICAL_NAMING_QUESTION_COUNT,
+    borderlineNaming: BORDERLINE_NAMING_QUESTION_COUNT,
     composition: ENABLED_COMPOSITION_QUESTIONS.length,
     diff: ENABLED_DIFF_QUESTIONS.length,
     collections: QUESTION_COLLECTIONS.length,
@@ -272,6 +293,7 @@ console.log(JSON.stringify({
     questions: collection.questions.length,
     naming: collection.questions.filter((question) => question.kind === 'naming').length,
     canonicalNaming: CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION[collection.id]?.length ?? 0,
+    borderlineNaming: BORDERLINE_NAMING_QUESTION_IDS_BY_COLLECTION[collection.id]?.length ?? 0,
     composition: collection.questions.filter((question) => question.kind === 'composition').length,
     diff: collection.questions.filter((question) => question.kind === 'diff').length,
     source: collection.source ?? null,
