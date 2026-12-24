@@ -7,12 +7,15 @@ interface StartScreenProps {
   mode: QuizMode;
   count: QuizCount;
   totalNaming: number;
+  canonicalNamingOnly: boolean;
+  totalCanonicalNaming: number;
   totalComposition: number;
   totalDiff: number;
   isStarting: boolean;
   startError: string | null;
   onModeChange: (mode: QuizMode) => void;
   onCountChange: (count: QuizCount) => void;
+  onCanonicalNamingOnlyChange: (value: boolean) => void;
   onStart: () => void;
 }
 
@@ -20,21 +23,25 @@ export function StartScreen({
   mode,
   count,
   totalNaming,
+  canonicalNamingOnly,
+  totalCanonicalNaming,
   totalComposition,
   totalDiff,
   isStarting,
   startError,
   onModeChange,
   onCountChange,
+  onCanonicalNamingOnlyChange,
   onStart,
 }: StartScreenProps) {
   const [demoAfter, setDemoAfter] = useState(true);
   const modeLabelId = useId();
   const countLabelId = useId();
-  const totalQuestions = totalNaming + totalComposition + totalDiff;
+  const effectiveTotalNaming = canonicalNamingOnly ? totalCanonicalNaming : totalNaming;
+  const totalQuestions = effectiveTotalNaming + totalComposition + totalDiff;
   const poolSize =
     mode === 'naming'
-      ? totalNaming
+      ? effectiveTotalNaming
       : mode === 'composition'
         ? totalComposition
         : mode === 'diff'
@@ -66,7 +73,7 @@ export function StartScreen({
                 {(
                   [
                     { key: 'mixed', label: 'ミックス', sub: `${totalQuestions}問` },
-                    { key: 'naming', label: '名前当て', sub: `${totalNaming}問` },
+                    { key: 'naming', label: '名前当て', sub: `${effectiveTotalNaming}問` },
                     { key: 'composition', label: '構造理解', sub: `${totalComposition}問` },
                     { key: 'diff', label: 'Before/After', sub: `${totalDiff}問` },
                   ] as const
@@ -122,6 +129,29 @@ export function StartScreen({
                 })}
               </div>
             </div>
+
+            {/* Canonical naming filter */}
+            <label className="flex min-h-[56px] items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-3 py-2.5 cursor-pointer transition-colors hover:bg-slate-50">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={canonicalNamingOnly}
+                onChange={(event) => onCanonicalNamingOnlyChange(event.target.checked)}
+                className="peer sr-only"
+              />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-slate-800">名前当ては定着したUI用語だけ</span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                  {canonicalNamingOnly
+                    ? `${totalCanonicalNaming}問に絞り込み中（全${totalNaming}問）`
+                    : `全${totalNaming}問を対象にする（定着語は${totalCanonicalNaming}問）`}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-sky-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2"
+              />
+            </label>
 
             {/* Primary CTA */}
             <button

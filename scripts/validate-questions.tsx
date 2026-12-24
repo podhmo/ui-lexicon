@@ -4,7 +4,16 @@ import {
   loadDiffPreviewComponent,
   loadNamingPreviewComponent,
 } from '../src/components/previews/previewRegistry';
-import { loadQuestionCollections } from '../src/data/questionCollections';
+import {
+  CANONICAL_NAMING_QUESTION_COUNT,
+  CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION,
+  isCanonicalNamingQuestionId,
+} from '../src/data/canonicalNamingQuestions';
+import {
+  loadQuestionsForCollections,
+  loadQuestionCollections,
+  questionCollectionsForMode,
+} from '../src/data/questionCollections';
 import type { QuizQuestion } from '../src/types/quiz';
 
 const QUESTION_COLLECTIONS = await loadQuestionCollections();
@@ -50,6 +59,62 @@ function validateCollections() {
         'error',
         `declared questionCount ${collection.questionCount} does not match loaded questions ${collection.questions.length}`,
       );
+    }
+  }
+}
+
+function validateCanonicalNamingAllowlist() {
+  const questionById = new Map(ENABLED_QUESTIONS.map((question) => [question.id, question]));
+  const seenCanonicalIds = new Set<string>();
+
+  for (const [collectionId, questionIds] of Object.entries(CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION)) {
+    for (const questionId of questionIds) {
+      if (seenCanonicalIds.has(questionId)) {
+        issue(questionId, 'error', 'canonical naming question id is duplicated across collections');
+      }
+      seenCanonicalIds.add(questionId);
+
+      const question = questionById.get(questionId);
+      if (!question) {
+        issue(questionId, 'error', 'canonical naming question id does not exist');
+        continue;
+      }
+      if (question.kind !== 'naming') {
+        issue(questionId, 'error', 'canonical naming id points to a non-naming question');
+      }
+      if (question.collectionId !== collectionId) {
+        issue(
+          questionId,
+          'error',
+          `canonical naming collection mismatch: expected ${collectionId}, actual ${question.collectionId}`,
+        );
+      }
+    }
+  }
+}
+
+async function validateCanonicalNamingSelection() {
+  const collections = questionCollectionsForMode('naming', { canonicalNamingOnly: true });
+  const declaredCount = collections.reduce((total, collection) => total + collection.questionCount, 0);
+  if (declaredCount !== CANONICAL_NAMING_QUESTION_COUNT) {
+    issue(
+      'canonical-naming-selection',
+      'error',
+      `declared canonical collection count ${declaredCount} does not match allowlist ${CANONICAL_NAMING_QUESTION_COUNT}`,
+    );
+  }
+
+  const questions = await loadQuestionsForCollections(collections, { canonicalNamingOnly: true });
+  if (questions.length !== CANONICAL_NAMING_QUESTION_COUNT) {
+    issue(
+      'canonical-naming-selection',
+      'error',
+      `loaded canonical questions ${questions.length} does not match allowlist ${CANONICAL_NAMING_QUESTION_COUNT}`,
+    );
+  }
+  for (const question of questions) {
+    if (!isCanonicalNamingQuestionId(question.id)) {
+      issue(question.id, 'error', 'non-canonical question leaked into canonical naming selection');
     }
   }
 }
@@ -157,6 +222,8 @@ async function validatePreview(question: QuizQuestion) {
 }
 
 validateCollections();
+validateCanonicalNamingAllowlist();
+await validateCanonicalNamingSelection();
 
 const seenIds = new Set<string>();
 const correctAnswers = new Map<string, string[]>();
@@ -191,6 +258,7 @@ console.log(JSON.stringify({
   totals: {
     questions: allQuestions.length,
     naming: ENABLED_NAMING_QUESTIONS.length,
+    canonicalNaming: CANONICAL_NAMING_QUESTION_COUNT,
     composition: ENABLED_COMPOSITION_QUESTIONS.length,
     diff: ENABLED_DIFF_QUESTIONS.length,
     collections: QUESTION_COLLECTIONS.length,
@@ -203,6 +271,7 @@ console.log(JSON.stringify({
     title: collection.title,
     questions: collection.questions.length,
     naming: collection.questions.filter((question) => question.kind === 'naming').length,
+    canonicalNaming: CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION[collection.id]?.length ?? 0,
     composition: collection.questions.filter((question) => question.kind === 'composition').length,
     diff: collection.questions.filter((question) => question.kind === 'diff').length,
     source: collection.source ?? null,
