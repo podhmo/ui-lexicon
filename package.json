@@ -11,6 +11,7 @@
     "lint": "tsc --noEmit",
     "validate:questions": "tsx scripts/validate-questions.tsx",
     "analyze:composition-spike": "tsx scripts/analyze-composition-spike.ts",
+    "build:naming-ledger": "tsx scripts/build-naming-canonicality-ledger.ts",
     "trace:questions": "tsx scripts/trace-questions.ts",
     "render:contact-sheets": "tsx scripts/render-preview-contact-sheets.tsx"
   },
