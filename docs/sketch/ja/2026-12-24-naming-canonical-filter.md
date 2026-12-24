@@ -12,9 +12,9 @@
 
 ## 結論
 
-第1passとして、386件のnaming問題のうち154件をcanonical扱いにし、開始画面のswitchで絞り込めるようにした。既定はONであり、ONのときは `名前当て` が154問、`ミックス` は250問になる。OFFにすると従来通り386問・482問を使う。
+第1passとして、386件のnaming問題のうち154件をcanonical扱いにし、開始画面のswitchで絞り込めるようにした。既定はONである。ただし同日のborderline再分類で、strict canonicalは117件、判断保留のborderlineは37件へ修正された。現在のfilter ONは `名前当て` が117問、`ミックス` は213問である。OFFにすると従来通り386問・482問を使う。
 
-Brok由来200件では3件だけをcanonicalに残した。これはBrok由来の多くが、UI構造や場面を説明する合成句であり、正式なUI用語というより構造理解の題材に向く、という既存spikeの解釈と一致する。
+Brok由来200件では第1passで3件をcanonicalに残したが、第2passではすべてborderlineへ移した。これはBrok由来の多くが、UI構造や場面を説明する合成句であり、正式なUI用語というより構造理解の題材に向く、という既存spikeの解釈と一致する。
 
 ## 方法
 
@@ -28,9 +28,9 @@ npm run validate:questions
 npm run build
 ```
 
-## 観測
+## 観測（第1pass）
 
-collection別のcanonical件数:
+collection別のcanonical件数。第2pass後の117/37内訳は [borderline再分類レポート](./2026-12-24-naming-canonical-borderline-review.md) を参照。
 
 | collection | canonical / naming |
 | --- | --- |
@@ -69,7 +69,7 @@ canonicalに入れた例:
 - `Data Table`
 - `Skip Link`
 - `Infinite Scroll`
-- `Cookie Consent Banner`
+- `Combobox`
 
 canonicalから外した例:
 
@@ -81,7 +81,7 @@ canonicalから外した例:
 
 ## 解釈
 
-今回のcanonical判定は保守的なallowlistであり、漏れを許容する方向に倒した。`naming` の学習目的は「確実に通用する名称を覚える」ことなので、borderlineな語を入れすぎる方が害が大きいと判断した。一方で `Suggested Prompts` や `Thinking Indicator` のような新しめのAI UI語彙は、既に複数productで見られるパターンとして残している。ここは最終curateで見直し候補である。
+今回のcanonical判定は保守的なallowlistであり、漏れを許容する方向に倒した。`naming` の学習目的は「確実に通用する名称を覚える」ことなので、borderlineな語を入れすぎる方が害が大きいと判断した。第1passでは `Suggested Prompts` や `Thinking Indicator` のような新しめのAI UI語彙を残したが、第2passでは新興・場面依存としてborderlineへ退避した。
 
 却下した案:
 
@@ -95,6 +95,8 @@ actionableな残作業は `TODO.md` のcanonicality台帳entryを更新して残
 
 特に残る論点:
 
-- borderlineとして外した語をcanonicalへ戻すか
+- borderlineへ退避した37件のうち、どれをcanonicalへ戻すか
 - AI UI語彙のような新しい語をどこまでcanonicalとみなすか
 - compound / scene-variant / canonicalの全件台帳をどこまで厳密に作るか
+
+第2passの個別判定は [naming canonical語彙のborderline再分類](./2026-12-24-naming-canonical-borderline-review.md) に記録した。
