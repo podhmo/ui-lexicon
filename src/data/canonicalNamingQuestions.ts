@@ -1,7 +1,8 @@
-// 第1passのcanonical判定。UI/UX・デザインシステム・Web platformの文脈で
-// 場面や題材へ依存せず通用する名前だけを許可する保守的なallowlist。
-// canonicalでないものをcompound/scene-variantへ分類する台帳は未完了なので、
-// ここでは「純粋なnamingとして使ってよいID」だけを列挙する。
+// canonical判定の第2pass。UI/UX・デザインシステム・Web platformの文脈で
+// 広く定着した名前だけを許可する保守的なallowlist。
+// attestedでも、場面依存・新興語・俗称・labelの揺れが大きいものは
+// borderline ledgerへ退避し、純粋なnamingの出題対象にはしない。
+// compound/scene-variantの全件台帳は未完了なので、ここではcanonical判定に関係するIDだけを列挙する。
 export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonly string[]> = {
   'core-naming': [
     'n-bento-grid',
@@ -32,44 +33,27 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
     'n-accordion',
     'n-carousel',
     'n-timeline',
-    'n-avatar-stack',
     'n-tooltip',
   ],
   'extra-naming': [
     'n-hero-section',
-    'n-sticky-sidebar',
     'n-full-bleed',
     'n-kanban-board',
     'n-mega-menu',
     'n-fab',
     'n-hamburger-menu',
-    'n-anchor-nav',
     'n-back-to-top',
     'n-top-app-bar',
     'n-number-stepper',
     'n-otp-input',
-    'n-color-swatch',
-    'n-star-rating',
     'n-modal-dialog',
     'n-confirm-dialog',
     'n-alert-banner',
-    'n-announcement-bar',
     'n-progress-bar',
     'n-progress-ring',
     'n-spinner',
-    'n-stat-card',
     'n-sparkline',
-    'n-key-value-list',
     'n-context-menu',
-  ],
-  'layout-first-batch': [
-    'n-link-in-bio-card',
-  ],
-  'layout-expansion-part1': [
-    'nl2-banner-cookie',
-  ],
-  'layout-expansion-part3': [
-    'nl2-status-page',
   ],
   'generated200-layout': [
     'n-card-grid',
@@ -81,13 +65,10 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
     'n-f-pattern-layout',
   ],
   'generated200-nav': [
-    'n-waffle-menu',
     'n-scrollspy',
     'n-rail-navigation',
     'n-page-control-dots',
     'n-anchor-link',
-    'n-account-menu',
-    'n-fat-footer',
     'n-toc-sidebar',
     'n-skip-link',
   ],
@@ -96,8 +77,6 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
     'n-radio-group',
     'n-dropdown-list',
     'n-listbox',
-    'n-cascader',
-    'n-transfer-list',
     'n-tag-input',
     'n-date-picker',
     'n-wheel-picker',
@@ -109,14 +88,11 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
   'generated200-overlay': [
     'n-lightbox',
     'n-alert-dialog',
-    'n-bubble-menu',
     'n-dropdown-menu',
     'n-menu-button',
     'n-submenu',
     'n-meatball-menu',
     'n-kebab-menu',
-    'n-bulk-action-bar',
-    'n-floating-toolbar',
   ],
   'generated200-feedback': [
     'n-skeleton-screen',
@@ -129,12 +105,10 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
     'n-placeholder',
     'n-helper-text',
     'n-password-strength-meter',
-    'n-autosave-indicator',
     'n-backdrop',
     'n-status-bar',
   ],
   'generated200-data': [
-    'n-comparison-slider',
     'n-donut-chart',
     'n-meter',
     'n-pie-chart',
@@ -146,37 +120,21 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
     'n-heatmap',
     'n-stacked-bar-chart',
     'n-treemap',
-    'n-kpi-card',
     'n-zebra-striping',
-    'n-activity-stream',
   ],
   'generated200-motion': [
-    'n-odometer',
-    'n-count-up',
-    'n-text-shimmer',
     'n-marquee',
     'n-flip-clock',
     'n-typewriter',
-    'n-text-scramble',
     'n-parallax-scrolling',
-    'n-scroll-reveal',
-    'n-hide-on-scroll-header',
     'n-spring-animation',
     'n-easing-curve',
   ],
   'generated200-ai': [
     'n-coach-marks',
-    'n-suggested-prompts',
-    'n-source-citations',
     'n-hotspot',
-    'n-feature-spotlight',
-    'n-onboarding-checklist',
-    'n-permission-priming',
-    'n-streaming-response',
-    'n-thinking-indicator',
     'n-chat-bubble',
     'n-autocomplete-search',
-    'n-spotlight-search',
     'n-infinite-scroll',
     'n-load-more-button',
     'n-resize-handle',
@@ -185,8 +143,76 @@ export const CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonl
   ],
 };
 
+export const BORDERLINE_NAMING_QUESTION_IDS_BY_COLLECTION: Record<string, readonly string[]> = {
+  'core-naming': [
+    'n-avatar-stack',
+  ],
+  'extra-naming': [
+    'n-sticky-sidebar',
+    'n-anchor-nav',
+    'n-color-swatch',
+    'n-star-rating',
+    'n-announcement-bar',
+    'n-stat-card',
+    'n-key-value-list',
+  ],
+  'layout-first-batch': [
+    'n-link-in-bio-card',
+  ],
+  'layout-expansion-part1': [
+    'nl2-banner-cookie',
+  ],
+  'layout-expansion-part3': [
+    'nl2-status-page',
+  ],
+  'generated200-nav': [
+    'n-waffle-menu',
+    'n-account-menu',
+    'n-fat-footer',
+  ],
+  'generated200-form': [
+    'n-cascader',
+    'n-transfer-list',
+  ],
+  'generated200-overlay': [
+    'n-bubble-menu',
+    'n-bulk-action-bar',
+    'n-floating-toolbar',
+  ],
+  'generated200-feedback': [
+    'n-autosave-indicator',
+  ],
+  'generated200-data': [
+    'n-comparison-slider',
+    'n-kpi-card',
+    'n-activity-stream',
+  ],
+  'generated200-motion': [
+    'n-odometer',
+    'n-count-up',
+    'n-text-shimmer',
+    'n-text-scramble',
+    'n-scroll-reveal',
+    'n-hide-on-scroll-header',
+  ],
+  'generated200-ai': [
+    'n-suggested-prompts',
+    'n-source-citations',
+    'n-feature-spotlight',
+    'n-onboarding-checklist',
+    'n-permission-priming',
+    'n-streaming-response',
+    'n-thinking-indicator',
+    'n-spotlight-search',
+  ],
+};
+
 export const CANONICAL_NAMING_QUESTION_COUNT = Object.values(
   CANONICAL_NAMING_QUESTION_IDS_BY_COLLECTION,
+).reduce((total, ids) => total + ids.length, 0);
+
+export const BORDERLINE_NAMING_QUESTION_COUNT = Object.values(
+  BORDERLINE_NAMING_QUESTION_IDS_BY_COLLECTION,
 ).reduce((total, ids) => total + ids.length, 0);
 
 export const CANONICAL_NAMING_QUESTION_ID_SET = new Set(
