@@ -143,6 +143,8 @@ spike後の問題総数は482件である。内訳はnaming 386件、composition
 
 validatorでは482件を検査し、error 0件、warning 0件だった。`npm run build` も成功した。contact sheetではcomposition 8件が1ページに出力され、8件とも対応する既存previewで描画され、missing preview fallbackは出なかった。
 
+contact sheetの目視では、検索hero、商品gallery、FAQ split、integration settingsでは、まとまりを読み取る手がかりが静止previewから見えた。sticky feature mediaとcheckout summaryも配置の手がかりはあるが、stickyやscroll中の挙動そのものは静止previewでは体験できず、scrollbar風の装飾やカード配置から推測する形になる。preview reuseは成立するものの、scroll・stickyを正解の根拠にする問題を増やすなら、interaction付きpreviewか補助表示が必要になる可能性がある。
+
 ブラウザでは、mode選択で「構造理解 8問」を選び、5問セッションを開始できることを確認した。single UI preview、4択回答、正誤表示、英語対訳と誤答noteの表示、解説、次問遷移、結果画面の「構造理解」表示まで通った。ブラウザconsoleにapplication errorは出なかった。
 
 ### mobileでの選択肢の長さ
@@ -250,3 +252,4 @@ spikeでは最小変更として `kind: composition` を足し、preview参照�
 - 回答前英語非表示の比較は1問のcontrolled measurementであり、全8問の平均ではない
 - 選択肢の長さ偏りは日本語文字数だけを見ており、英語の行数や認知的な複雑さは見ていない
 - `composition` の正解文は人手で書いたため、Brok metadataから半自動生成できるかは未検証である
+- stickyやscroll中の挙動は静止previewでは完全には伝わらず、interaction付きpreviewが必要かは未検証である
