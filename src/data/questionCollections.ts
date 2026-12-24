@@ -1,3 +1,7 @@
+import {
+  canonicalNamingQuestionCountForCollection,
+  isCanonicalNamingQuestionId,
+} from './canonicalNamingQuestions';
 import type {
   QuizMode,
   QuizQuestion,
@@ -221,28 +225,53 @@ export const ENABLED_DIFF_QUESTION_COUNT = QUESTION_COLLECTIONS.filter(
 export const ENABLED_QUESTION_COUNT =
   ENABLED_NAMING_QUESTION_COUNT + ENABLED_COMPOSITION_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT;
 
-export function questionCollectionsForMode(mode: QuizMode): QuizQuestionCollectionDefinition[] {
-  return mode === 'mixed'
+export interface QuestionSelectionOptions {
+  canonicalNamingOnly?: boolean;
+}
+
+export function questionCollectionsForMode(
+  mode: QuizMode,
+  options: QuestionSelectionOptions = {},
+): QuizQuestionCollectionDefinition[] {
+  const collections = mode === 'mixed'
     ? QUESTION_COLLECTIONS
     : QUESTION_COLLECTIONS.filter((collection) => collection.kind === mode);
+
+  if (!options.canonicalNamingOnly) return collections;
+
+  return collections.flatMap((collection) => {
+    if (collection.kind !== 'naming') return [collection];
+    const questionCount = canonicalNamingQuestionCountForCollection(collection.id);
+    return questionCount > 0 ? [{ ...collection, questionCount }] : [];
+  });
 }
 
 async function loadCollectionQuestions(
   collection: QuizQuestionCollectionDefinition,
+  options: QuestionSelectionOptions = {},
 ): Promise<QuizQuestion[]> {
   const questions = await collection.loadQuestions();
-  return questions.map((question) => ({ ...question, collectionId: collection.id }));
+  const selectedQuestions = options.canonicalNamingOnly && collection.kind === 'naming'
+    ? questions.filter((question) => isCanonicalNamingQuestionId(question.id))
+    : questions;
+  return selectedQuestions.map((question) => ({ ...question, collectionId: collection.id }));
 }
 
 export async function loadQuestionsForCollections(
   collections: readonly QuizQuestionCollectionDefinition[],
+  options: QuestionSelectionOptions = {},
 ): Promise<QuizQuestion[]> {
-  const groups = await Promise.all(collections.map((collection) => loadCollectionQuestions(collection)));
+  const groups = await Promise.all(
+    collections.map((collection) => loadCollectionQuestions(collection, options)),
+  );
   return groups.flat();
 }
 
-export async function loadEnabledQuestions(mode: QuizMode = 'mixed'): Promise<QuizQuestion[]> {
-  return loadQuestionsForCollections(questionCollectionsForMode(mode));
+export async function loadEnabledQuestions(
+  mode: QuizMode = 'mixed',
+  options: QuestionSelectionOptions = {},
+): Promise<QuizQuestion[]> {
+  return loadQuestionsForCollections(questionCollectionsForMode(mode, options), options);
 }
 
 export async function loadQuestionCollections(): Promise<QuizQuestionCollection[]> {
