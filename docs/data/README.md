@@ -16,6 +16,7 @@
 ## コミットするファイル
 
 - `THIRD_PARTY_NOTICES.md` — 収集元のライセンスと帰属メモ。
+- `naming-canonicality-ledger.csv` — naming正解語彙のcanonicality再判定用のpass1台帳。`npm run build:naming-ledger` で現在の問題データ、fixed snapshot、Brok registry、shadcn/ui indexから再生成できます。アプリ runtimeやvalidatorの正ではありません。
 
 大きな正規化snapshot JSONはコミットしません。アプリやvalidatorから利用されず、旧PR #6の固定revisionまたは再収集scriptから取得できるためです。
 
