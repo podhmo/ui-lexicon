@@ -1525,7 +1525,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-error-page-500-oversized",
     kind: "naming",
     category: "マーケティング・状態ページ",
-    sourceId: "brok:blocks/error-page-500-oversized",
+    sourceId: "brok:pages/error-page-500-oversized",
     prompt:
       "ナビゲーションと最小フッターを持ち、中央に装飾的な巨大な500数字を据えたサーバーエラーページは？",
     correctOptionId: "a",
@@ -1574,7 +1574,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-resource-page-edit",
     kind: "naming",
     category: "フォーム・設定",
-    sourceId: "brok:blocks/resource-page-edit",
+    sourceId: "brok:pages/resource-page-edit",
     prompt:
       "現在値の表示、更新フォーム、未保存変更の警告、結果通知、破壊操作の確認まで備えた管理画面の編集ページは？",
     correctOptionId: "a",
@@ -1672,7 +1672,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-admin-worklist",
     kind: "naming",
     category: "テーブル・管理画面",
-    sourceId: "brok:blocks/admin-worklist",
+    sourceId: "brok:pages/admin-worklist",
     prompt:
       "待機理由ごとのKPI、上流データの鮮度、行操作と一括操作付きの業務キューを示す管理画面は？",
     correctOptionId: "a",
@@ -2750,7 +2750,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-tracker-calendar",
     kind: "naming",
     category: "カレンダー・予定",
-    sourceId: "brok:blocks/tracker-calendar",
+    sourceId: "brok:pages/tracker-calendar",
     prompt:
       "月カレンダー上に期限課題を置き、フィルター、今日の予定レール、サイドバーシェルを備えた画面は？",
     correctOptionId: "a",
@@ -3191,7 +3191,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-project-overview",
     kind: "naming",
     category: "ダッシュボード・ウィジェット",
-    sourceId: "brok:blocks/project-overview",
+    sourceId: "brok:pages/project-overview",
     prompt:
       "ステータス、担当者、主操作、全体進捗、KPIカード、タスク一覧を1画面に集約したプロジェクト画面は？",
     correctOptionId: "a",
@@ -3583,7 +3583,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-atomist",
     kind: "naming",
     category: "マーケティング・状態ページ",
-    sourceId: "brok:blocks/atomist",
+    sourceId: "brok:pages/atomist",
     prompt:
       "ナビ、ヒーロー、ロゴ、ベントー機能、料金、声、FAQ、CTA、フッターまでを1ページに連ねたSaaS紹介画面は？",
     correctOptionId: "a",
@@ -4955,7 +4955,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-landing-mobile-saas",
     kind: "naming",
     category: "モバイル紹介",
-    sourceId: "brok:blocks/landing-mobile-saas",
+    sourceId: "brok:pages/landing-mobile-saas",
     prompt:
       "モバイル向けヒーロー、ロゴ、ベントー紹介、スマホ枠チャット、声マルキー、料金、CTAフッターを持つLPは？",
     correctOptionId: "a",
@@ -5053,7 +5053,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-maintenance-page",
     kind: "naming",
     category: "マーケティング・状態ページ",
-    sourceId: "brok:blocks/maintenance-page",
+    sourceId: "brok:pages/maintenance-page",
     prompt:
       "中央アイコン、見出し、説明、復帰リンク、最小フッターを持つ全画面の停止案内は？",
     correctOptionId: "a",
@@ -5396,7 +5396,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-resume",
     kind: "naming",
     category: "記事・文書",
-    sourceId: "brok:blocks/resume",
+    sourceId: "brok:pages/resume",
     prompt:
       "顔写真、連絡先、要約、経歴、スキル、学歴、最小フッターを1列に整えた履歴書ページは？",
     correctOptionId: "a",
@@ -5837,7 +5837,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-status-page",
     kind: "naming",
     category: "ダッシュボード・ウィジェット",
-    sourceId: "brok:blocks/status-page",
+    sourceId: "brok:pages/status-page",
     prompt:
       "全体稼働バナー、サービスごとの状態一覧、過去障害履歴、最小フッターを持つ公開画面は？",
     correctOptionId: "a",
@@ -6523,7 +6523,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-app-shell-workspace",
     kind: "naming",
     category: "アプリシェル",
-    sourceId: "brok:blocks/app-shell-workspace",
+    sourceId: "brok:pages/app-shell-workspace",
     prompt:
       "サイドバーに強い検索と⌘K、ナビ、テーマ切替、更新情報を持つアプリ全体の骨格は？",
     correctOptionId: "a",
@@ -6866,7 +6866,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-dashboard-support",
     kind: "naming",
     category: "ダッシュボード・ウィジェット",
-    sourceId: "brok:blocks/dashboard-support",
+    sourceId: "brok:pages/dashboard-support",
     prompt:
       "CSATと件数KPI、問い合わせ対解決グラフ、当番チーム、最近チケット表を並べた画面は？",
     correctOptionId: "a",
@@ -7013,7 +7013,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-blog-post-related",
     kind: "naming",
     category: "記事・文書",
-    sourceId: "brok:blocks/blog-post-related",
+    sourceId: "brok:pages/blog-post-related",
     prompt:
       "浮動ヘッダー、本文、関連記事グリッド、最小フッターを持つ長文ブログ記事ページは？",
     correctOptionId: "a",
@@ -7307,7 +7307,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-about-page-story",
     kind: "naming",
     category: "マーケティング・状態ページ",
-    sourceId: "brok:blocks/about-page-story",
+    sourceId: "brok:pages/about-page-story",
     prompt:
       "ナビ、会社の物語、チーム、顧客の声、CTA、フッターを1ページに組み合わせた会社紹介画面は？",
     correctOptionId: "a",
@@ -7503,7 +7503,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-integrations-page-mega-menu",
     kind: "naming",
     category: "アプリシェル",
-    sourceId: "brok:blocks/integrations-page-mega-menu",
+    sourceId: "brok:pages/integrations-page-mega-menu",
     prompt:
       "大きなメニュー、分割説明、連携の軌道図、FAQ、大型フッターを持つ連携紹介ページは？",
     correctOptionId: "a",
@@ -7895,7 +7895,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-error-page-404-masked",
     kind: "naming",
     category: "マーケティング・状態ページ",
-    sourceId: "brok:blocks/error-page-404-masked",
+    sourceId: "brok:pages/error-page-404-masked",
     prompt:
       "画面いっぱいに装飾された404数字を置き、最小フッターを下端に固定したエラーページは？",
     correctOptionId: "a",
@@ -8091,7 +8091,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-admin-record",
     kind: "naming",
     category: "アプリシェル",
-    sourceId: "brok:blocks/admin-record",
+    sourceId: "brok:pages/admin-record",
     prompt:
       "注意バナー、stickyヘッダー、権限別操作、前後移動、タブ本文、関連カード、活動履歴を持つ詳細画面は？",
     correctOptionId: "a",
@@ -8531,7 +8531,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-shop-listing",
     kind: "naming",
     category: "アプリシェル",
-    sourceId: "brok:blocks/shop-listing",
+    sourceId: "brok:pages/shop-listing",
     prompt:
       "カートドロワー付きヘッダー、並び替えと表示切替、左フィルター、商品グリッド、レコメンドを持つ商品一覧は？",
     correctOptionId: "a",
@@ -9413,7 +9413,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-tracker-board",
     kind: "naming",
     category: "ボード",
-    sourceId: "brok:blocks/tracker-board",
+    sourceId: "brok:pages/tracker-board",
     prompt:
       "チームビューのサイドバー、フィルター、識別子や優先度付きカンバン、詳細側面シートを持つ課題画面は？",
     correctOptionId: "a",
@@ -9854,7 +9854,7 @@ export const LAYOUT_EXPANSION_QUESTIONS: QuizQuestion[] = [
     id: "nl2-project-kickoff",
     kind: "naming",
     category: "記事・文書",
-    sourceId: "brok:blocks/project-kickoff",
+    sourceId: "brok:pages/project-kickoff",
     prompt:
       "題名カバー、ヒント、ボード、成果物チェックリストを含むプロジェクト開始文書は？",
     correctOptionId: "a",
