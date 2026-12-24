@@ -10,6 +10,7 @@ import type { QuizQuestion } from '../src/types/quiz';
 const QUESTION_COLLECTIONS = await loadQuestionCollections();
 const ENABLED_QUESTIONS = QUESTION_COLLECTIONS.flatMap((collection) => collection.questions);
 const ENABLED_NAMING_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'naming');
+const ENABLED_COMPOSITION_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'composition');
 const ENABLED_DIFF_QUESTIONS = ENABLED_QUESTIONS.filter((question) => question.kind === 'diff');
 
 interface Issue {
@@ -89,6 +90,19 @@ function validateStructure(question: QuizQuestion) {
     }
   }
 
+  if (question.kind === 'composition') {
+    const correctOption = question.options.find((option) => option.id === question.correctOptionId);
+    if (correctOption) {
+      const correctLength = [...correctOption.ja].length;
+      const maxIncorrectLength = Math.max(
+        ...question.options.filter((option) => option.id !== question.correctOptionId).map((option) => [...option.ja].length),
+      );
+      if (correctLength > maxIncorrectLength) {
+        issue(question.id, 'warning', 'correct composition option is strictly the longest Japanese choice');
+      }
+    }
+  }
+
   if (question.phrases.length < 2) {
     issue(question.id, 'error', 'has fewer than 2 phrases');
   }
@@ -101,7 +115,9 @@ function validateStructure(question: QuizQuestion) {
 
 async function renderNaming(question: QuizQuestion) {
   const Preview = await loadNamingPreviewComponent(question);
-  return renderToStaticMarkup(createElement(Preview, { id: question.id }));
+  return renderToStaticMarkup(
+    createElement(Preview, { id: question.previewQuestionId ?? question.id }),
+  );
 }
 
 async function renderDiff(question: QuizQuestion, variant: 'before' | 'after') {
@@ -111,7 +127,7 @@ async function renderDiff(question: QuizQuestion, variant: 'before' | 'after') {
 
 async function validatePreview(question: QuizQuestion) {
   try {
-    if (question.kind === 'naming') {
+    if (question.kind !== 'diff') {
       const html = await renderNaming(question);
       if (html.length < 100) issue(question.id, 'error', `naming preview is too small (${html.length} chars)`);
       if (html.includes('>プレビュー<')) issue(question.id, 'error', 'naming preview falls back to placeholder');
@@ -175,6 +191,7 @@ console.log(JSON.stringify({
   totals: {
     questions: allQuestions.length,
     naming: ENABLED_NAMING_QUESTIONS.length,
+    composition: ENABLED_COMPOSITION_QUESTIONS.length,
     diff: ENABLED_DIFF_QUESTIONS.length,
     collections: QUESTION_COLLECTIONS.length,
     sourceTaggedQuestions: allQuestions.filter((question) => question.sourceId).length,
@@ -186,6 +203,7 @@ console.log(JSON.stringify({
     title: collection.title,
     questions: collection.questions.length,
     naming: collection.questions.filter((question) => question.kind === 'naming').length,
+    composition: collection.questions.filter((question) => question.kind === 'composition').length,
     diff: collection.questions.filter((question) => question.kind === 'diff').length,
     source: collection.source ?? null,
   })),

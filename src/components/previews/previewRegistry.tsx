@@ -15,7 +15,10 @@ type DiffPreviewComponent = ComponentType<DiffPreviewComponentProps>;
 type NamingRenderer = () => ReactNode;
 type DiffRenderer = (props: { variant: 'before' | 'after' }) => ReactNode;
 
-type PreviewQuestion = Pick<QuizQuestion, 'id' | 'collectionId'>;
+type PreviewQuestion = Pick<
+  QuizQuestion,
+  'id' | 'collectionId' | 'previewQuestionId' | 'previewCollectionId'
+>;
 
 function MissingNamingPreview() {
   return (
@@ -68,7 +71,10 @@ function isLayoutExpansionCollection(collectionId: string | undefined) {
 }
 
 export async function loadNamingPreviewComponent(question: PreviewQuestion): Promise<NamingPreviewComponent> {
-  switch (question.collectionId) {
+  const previewId = question.previewQuestionId ?? question.id;
+  const previewCollectionId = question.previewCollectionId ?? question.collectionId;
+
+  switch (previewCollectionId) {
     case 'core-naming':
       return (await import('./NamingPreview')).NamingPreview;
     case 'extra-naming':
@@ -79,15 +85,15 @@ export async function loadNamingPreviewComponent(question: PreviewQuestion): Pro
       break;
   }
 
-  if (isLayoutExpansionCollection(question.collectionId)) {
+  if (isLayoutExpansionCollection(previewCollectionId)) {
     const previews = (await import('./LayoutExpansionPreview')).LAYOUT_EXPANSION_PREVIEWS;
-    return namingComponentFromRenderer(previews[question.id]);
+    return namingComponentFromRenderer(previews[previewId]);
   }
 
-  const loader = question.collectionId ? generated200NamingLoaders[question.collectionId] : undefined;
+  const loader = previewCollectionId ? generated200NamingLoaders[previewCollectionId] : undefined;
   if (loader) {
     const previews = await loader();
-    return namingComponentFromRenderer(previews[question.id]);
+    return namingComponentFromRenderer(previews[previewId]);
   }
 
   return MissingNamingPreview;

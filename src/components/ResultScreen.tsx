@@ -7,6 +7,12 @@ interface ResultScreenProps {
   onBackToStart: () => void;
 }
 
+function quizKindLabel(kind: SessionAnswer['question']['kind']) {
+  if (kind === 'naming') return '名前当て';
+  if (kind === 'composition') return '構造理解';
+  return 'Before / After';
+}
+
 export function ResultScreen({ answers, onRetry, onBackToStart }: ResultScreenProps) {
   const total = answers.length;
   const correctCount = answers.filter((a) => a.isCorrect).length;
@@ -71,7 +77,7 @@ export function ResultScreen({ answers, onRetry, onBackToStart }: ResultScreenPr
                   <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
                     <span>{ans.isCorrect ? '正解' : '不正解'}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{ans.question.kind === 'naming' ? '名前当て' : 'Before / After'}</span>
+                    <span>{quizKindLabel(ans.question.kind)}</span>
                   </div>
                   <div className="text-sm font-semibold text-slate-900 mt-0.5 leading-snug">
                     {correctOpt?.ja}

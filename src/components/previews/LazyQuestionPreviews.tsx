@@ -8,7 +8,10 @@ import {
   type NamingPreviewComponentProps,
 } from './previewRegistry';
 
-type PreviewQuestion = Pick<QuizQuestion, 'id' | 'collectionId'>;
+type PreviewQuestion = Pick<
+  QuizQuestion,
+  'id' | 'collectionId' | 'previewQuestionId' | 'previewCollectionId'
+>;
 
 interface LazyNamingPreviewProps {
   question: PreviewQuestion;
@@ -64,7 +67,7 @@ export function LazyNamingPreview({ question }: LazyNamingPreviewProps) {
 
   if (loadFailed) return <PreviewLoadError />;
   if (!Preview) return <PreviewLoading />;
-  return <Preview id={question.id} />;
+  return <Preview id={question.previewQuestionId ?? question.id} />;
 }
 
 export function LazyDiffPreview({ question, variant }: LazyDiffPreviewProps) {

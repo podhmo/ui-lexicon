@@ -17,6 +17,19 @@ interface QuizScreenProps {
   onNext: () => void;
 }
 
+function quizKindLabel(kind: QuizQuestion['kind']) {
+  if (kind === 'naming') return '名前当て';
+  if (kind === 'composition') return '構造理解';
+  return 'Before / After';
+}
+
+function quizCategoryLabel(question: QuizQuestion) {
+  const prefix = `${quizKindLabel(question.kind)}・`;
+  return question.category.startsWith(prefix)
+    ? question.category.slice(prefix.length)
+    : question.category;
+}
+
 export function QuizScreen({
   question,
   questionIndex,
@@ -71,10 +84,10 @@ export function QuizScreen({
         <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
           <div className="flex items-center gap-1.5 truncate">
             <span className="font-medium text-slate-700">
-              {question.kind === 'naming' ? '名前当て' : 'Before / After'}
+              {quizKindLabel(question.kind)}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="truncate">{question.category}</span>
+            <span className="truncate">{quizCategoryLabel(question)}</span>
           </div>
           <span className="font-mono font-medium text-slate-700 tabular-nums shrink-0">
             {questionIndex + 1} / {totalQuestions}
@@ -92,11 +105,7 @@ export function QuizScreen({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         {/* Live UI Stage */}
         <section className="lg:col-span-7 bg-slate-100/70 border border-slate-200 rounded-2xl p-4 sm:p-6 stage-grid-bg">
-          {question.kind === 'naming' ? (
-            <div className="py-2 sm:py-5">
-              <LazyNamingPreview key={question.id} question={question} />
-            </div>
-          ) : (
+          {question.kind === 'diff' ? (
             <CompareStage
               question={question}
               viewMode={compareViewMode}
@@ -104,6 +113,10 @@ export function QuizScreen({
               showAfter={showAfter}
               onShowAfterChange={onShowAfterChange}
             />
+          ) : (
+            <div className="py-2 sm:py-5">
+              <LazyNamingPreview key={question.id} question={question} />
+            </div>
           )}
         </section>
 
@@ -166,9 +179,11 @@ export function QuizScreen({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold leading-snug">{opt.ja}</div>
-                    <div className="text-xs font-mono text-slate-500 mt-0.5 leading-snug">
-                      {opt.en}
-                    </div>
+                    {(question.kind !== 'composition' || answered) && (
+                      <div className="text-xs font-mono text-slate-500 mt-0.5 leading-snug">
+                        {opt.en}
+                      </div>
+                    )}
                     {answered && !isOptionCorrect && opt.diffNote && (
                       <p className="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
                         違い：{opt.diffNote}

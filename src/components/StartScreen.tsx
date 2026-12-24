@@ -7,6 +7,7 @@ interface StartScreenProps {
   mode: QuizMode;
   count: QuizCount;
   totalNaming: number;
+  totalComposition: number;
   totalDiff: number;
   isStarting: boolean;
   startError: string | null;
@@ -19,6 +20,7 @@ export function StartScreen({
   mode,
   count,
   totalNaming,
+  totalComposition,
   totalDiff,
   isStarting,
   startError,
@@ -29,8 +31,15 @@ export function StartScreen({
   const [demoAfter, setDemoAfter] = useState(true);
   const modeLabelId = useId();
   const countLabelId = useId();
+  const totalQuestions = totalNaming + totalComposition + totalDiff;
   const poolSize =
-    mode === 'naming' ? totalNaming : mode === 'diff' ? totalDiff : totalNaming + totalDiff;
+    mode === 'naming'
+      ? totalNaming
+      : mode === 'composition'
+        ? totalComposition
+        : mode === 'diff'
+          ? totalDiff
+          : totalQuestions;
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
@@ -39,13 +48,13 @@ export function StartScreen({
         <section className="lg:col-span-6 space-y-6">
           <div className="space-y-3">
             <p className="text-xs font-medium text-slate-500">
-              UI語彙 · 指示表現 · 全{totalNaming + totalDiff}問
+              UI語彙 · 構造理解 · 指示表現 · 全{totalQuestions}問
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
               このUIを、言葉で言い当てる4択クイズ
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-prose">
-              ライブ描画されたUIコンポーネントの名前と、Before/Afterの修正指示を日英の語彙セットでテンポよく確認できます。
+              ライブ描画されたUIコンポーネントの名前、複合UIの構造理解、Before/Afterの修正指示を日英の語彙セットでテンポよく確認できます。
             </p>
           </div>
 
@@ -53,11 +62,12 @@ export function StartScreen({
             {/* Mode selection */}
             <div className="space-y-2">
               <div id={modeLabelId} className="text-xs font-semibold text-slate-700">出題モード</div>
-              <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby={modeLabelId}>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-labelledby={modeLabelId}>
                 {(
                   [
-                    { key: 'mixed', label: 'ミックス', sub: `${totalNaming + totalDiff}問` },
+                    { key: 'mixed', label: 'ミックス', sub: `${totalQuestions}問` },
                     { key: 'naming', label: '名前当て', sub: `${totalNaming}問` },
+                    { key: 'composition', label: '構造理解', sub: `${totalComposition}問` },
                     { key: 'diff', label: 'Before/After', sub: `${totalDiff}問` },
                   ] as const
                 ).map((item) => {

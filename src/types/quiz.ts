@@ -1,4 +1,4 @@
-export type QuizMode = 'mixed' | 'naming' | 'diff';
+export type QuizMode = 'mixed' | 'naming' | 'composition' | 'diff';
 export type QuizCount = 5 | 10 | 'all';
 export type CompareViewMode = 'toggle' | 'slider' | 'stacked' | 'side-by-side';
 
@@ -16,13 +16,15 @@ export interface QuizPhrase {
 
 export interface QuizQuestion {
   id: string;
-  kind: 'naming' | 'diff';
+  kind: 'naming' | 'composition' | 'diff';
   collectionId?: string;
   category: string;
   prompt: string;
   hint?: string;
   correctOptionId: string;
   sourceId?: string;
+  previewQuestionId?: string;
+  previewCollectionId?: string;
   options: [QuizOption, QuizOption, QuizOption, QuizOption];
   explanation: string;
   phrases: QuizPhrase[];

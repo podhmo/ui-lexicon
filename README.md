@@ -1,8 +1,8 @@
 # UI Lexicon
 
-ライブ描画されたUIコンポーネントとBefore/After比較を使って、UI用語や修正指示の言い方を鍛える4択クイズアプリです。
+ライブ描画されたUIコンポーネントとBefore/After比較を使って、UI用語・構造理解・修正指示の言い方を鍛える4択クイズアプリです。
 
-- 出題モード: ミックス、名前当て、Before/After
+- 出題モード: ミックス、名前当て、構造理解、Before/After
 - 問題数: 5問、10問、全問
 - 日英の語彙セットと解説付き
 - API keyやbackend serverなしで動くstaticなVite + Reactアプリ

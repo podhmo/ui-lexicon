@@ -33,7 +33,7 @@ function selectedQuestions() {
     const wanted = new Set(ids);
     questions = questions.filter((question) => wanted.has(question.id));
   }
-  if (kind === 'naming' || kind === 'diff') {
+  if (kind === 'naming' || kind === 'composition' || kind === 'diff') {
     questions = questions.filter((question) => question.kind === kind);
   }
   if (category) {
@@ -43,9 +43,10 @@ function selectedQuestions() {
 }
 
 async function renderPreview(question: QuizQuestion) {
-  if (question.kind === 'naming') {
+  if (question.kind !== 'diff') {
     const Preview = await loadNamingPreviewComponent(question);
-    const html = renderToStaticMarkup(createElement(Preview, { id: question.id }));
+    const previewId = question.previewQuestionId ?? question.id;
+    const html = renderToStaticMarkup(createElement(Preview, { id: previewId }));
     return `<div class="sheet-preview"><div class="sheet-preview-title">preview</div>${html}</div>`;
   }
   const DiffPreview = await loadDiffPreviewComponent(question);
