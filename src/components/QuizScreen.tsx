@@ -23,6 +23,13 @@ function quizKindLabel(kind: QuizQuestion['kind']) {
   return 'Before / After';
 }
 
+function quizCategoryLabel(question: QuizQuestion) {
+  const prefix = `${quizKindLabel(question.kind)}・`;
+  return question.category.startsWith(prefix)
+    ? question.category.slice(prefix.length)
+    : question.category;
+}
+
 export function QuizScreen({
   question,
   questionIndex,
@@ -80,7 +87,7 @@ export function QuizScreen({
               {quizKindLabel(question.kind)}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="truncate">{question.category}</span>
+            <span className="truncate">{quizCategoryLabel(question)}</span>
           </div>
           <span className="font-mono font-medium text-slate-700 tabular-nums shrink-0">
             {questionIndex + 1} / {totalQuestions}

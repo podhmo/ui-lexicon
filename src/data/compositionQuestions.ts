@@ -281,7 +281,7 @@ export const COMPOSITION_SPIKE_QUESTIONS: QuizQuestion[] = [
         id: 'd',
         ja: '顧客の声や導入実績を表に沿って並べ、機能の正確さより社会的証明を伝える',
         en: 'Place customer quotes and adoption proof around the table to communicate social proof more than feature accuracy',
-        diffNote: '証拠や testimony が中心ではなく、機能の対応可否を比較する表です。',
+        diffNote: '証拠や証言が中心ではなく、機能の対応可否を比較する表です。',
       },
     ],
     explanation: 'このUIの要点は表があること自体ではなく、製品を列、機能を行に固定して同じ項目を横断比較できることです。自社列を目立たせても、行の意味が崩れたら比較表として機能しません。',
