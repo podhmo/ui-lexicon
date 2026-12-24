@@ -28,7 +28,7 @@ Atomic Designのatomとorganismの関係は比喩としては近いが、その�
 
 spikeの結果、少なくとも技術面では、既存のsingle UI previewを再利用しながら `naming` とは別の学習目的を持つ問題を出せることが分かった。8問すべてで既存naming問題のpreviewを再利用でき、validatorとcontact sheetも通った。出題、回答、解説、結果画面まで一通り動いた。
 
-一方で、選択肢を構造説明句にすると、従来の短い用語名よりかなり長くなることが確認できた。特にmobileでは英語対訳を回答前から並べると縦幅を大きく使う。このspikeでは、構造理解モードでは英語対訳を回答後にだけ出す形が有効だった。同じ390×844px相当の画面では、回答前の英語非表示時はscrollHeight 844pxだったのに対し、英語を常時表示したシミュレーションでは995pxになり、選択肢1件あたり64.5pxから99.5〜116pxへ増えた。
+一方で、選択肢を構造説明句にすると、従来の短い用語名よりかなり長くなることが確認できた。特にmobileでは英語対訳を回答前から並べると縦幅を大きく使う。このspikeでは、構造理解モードでは英語対訳を回答後にだけ出す形が有効だった。390×844px相当の8問では、回答前の英語非表示時はscrollHeightが8/8問とも844pxだったのに対し、英語を常時表示したシミュレーションでは995〜1063px（中央値1013.5px）になり、選択肢1件あたり64.5pxから99.5〜132.5px（中央値116px）へ増えた。
 
 したがって現時点の進め方は次がよいと考える。
 
@@ -78,7 +78,7 @@ npm run build
 npm run render:contact-sheets -- --kind composition --out /tmp/composition-contact-sheet
 ```
 
-UI確認は `npm run dev` の `http://localhost:3000/ui-lexicon/` で行った。desktop表示に加え、Chrome DevTools Protocolで390×844px・deviceScaleFactor 2のmobile相当viewportをエミュレートした。回答前英語表示の比較では、同じseedの同じ初問に対し、英語対訳なしのDOMを計測後、同じ選択肢へ英語対訳nodeを挿入して再計測した。
+UI確認は `npm run dev` の `http://localhost:3000/ui-lexicon/` で行った。desktop表示に加え、Chrome DevTools Protocolで390×844px・deviceScaleFactor 2のmobile相当viewportをエミュレートした。回答前英語表示の比較では、seed固定のcomposition全問セッションで8問すべてを対象にし、各問で英語対訳なしのDOMを計測後、同じ選択肢へ英語対訳nodeを一時的に挿入して再計測し、挿入nodeを消してから正解をクリックして次問へ進んだ。
 
 この調査は語彙の正誤を自動判定するものではない。語数やregistry metadataは「場面固有の複合構造らしさ」のsignalであって、canonical / coinedの最終判定ではない。
 
@@ -149,14 +149,14 @@ contact sheetの目視では、検索hero、商品gallery、FAQ split、integrat
 
 ### mobileでの選択肢の長さ
 
-390×844px相当で、同じseedの同じ「まとまり認識」初問を比較した。
+390×844px相当で、seed固定のcomposition全問セッション8件を比較した。
 
-| 表示方針 | document scrollHeight | 4択の高さ |
-| --- | ---: | --- |
-| 回答前は日本語のみ、英語は回答後 | 844px | 64.5px × 4 |
-| 回答前から日英両方を表示 | 995px | 116px, 99.5px, 99.5px, 116px |
+| 表示方針 | document scrollHeight | 4択1件あたりの高さ |
+| --- | --- | --- |
+| 回答前は日本語のみ、英語は回答後 | 8/8問とも844px | 8/8問とも64.5px × 4 |
+| 回答前から日英両方を表示 | 995〜1063px（中央値1013.5px） | 99.5〜132.5px（中央値116px） |
 
-英語対訳を回答前から出すと、1画面にpreview・問題文・4択を収めにくい。日本語だけなら、少なくともこの1問では390×844px相当にちょうど収まった。この差は大きい。
+英語対訳を回答前から出すと、8問すべてで1画面にpreview・問題文・4択を収めにくくなった。日本語だけなら、少なくとも今回の8問では390×844px相当にちょうど収まった。この差は大きい。
 
 ただし、英語対訳を回答前に隠すと、従来モードより「日英ペアを見ながら答える」性質は弱くなる。第3は用語暗記ではなく構造理解なのでこのtrade-offは許容できると判断したが、正式仕様としては再確認が必要である。
 
@@ -249,7 +249,7 @@ spikeでは最小変更として `kind: composition` を足し、preview参照�
 
 - compositionは8問だけであり、学習効果や問題の難度は測っていない
 - mobile計測は実機ではなく390×844pxのエミュレーションである
-- 回答前英語非表示の比較は1問のcontrolled measurementであり、全8問の平均ではない
+- 回答前英語非表示の比較は、英語対訳nodeをDOMへ一時挿入したシミュレーションであり、常時日英併記版を実装したものと完全に同じではない
 - 選択肢の長さ偏りは日本語文字数だけを見ており、英語の行数や認知的な複雑さは見ていない
 - `composition` の正解文は人手で書いたため、Brok metadataから半自動生成できるかは未検証である
 - stickyやscroll中の挙動は静止previewでは完全には伝わらず、interaction付きpreviewが必要かは未検証である
