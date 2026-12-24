@@ -140,7 +140,7 @@ export function StartScreen({
                 className="peer sr-only"
               />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-slate-800">名前当ては定着したUI用語だけ</span>
+                <span className="block text-sm font-semibold text-slate-800">名前当ては定着したUI用語だけに絞る</span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
                   {canonicalNamingOnly
                     ? `${totalCanonicalNaming}問に絞り込み中（全${totalNaming}問）`
