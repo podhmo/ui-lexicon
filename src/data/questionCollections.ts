@@ -101,6 +101,19 @@ export const QUESTION_COLLECTIONS: QuizQuestionCollectionDefinition[] = [
     loadQuestions: async () => (await import('./layoutExpansionQuestions')).LAYOUT_EXPANSION_PART6_QUESTIONS,
   },
   {
+    id: 'composition-spike',
+    title: '構造理解spike問題',
+    kind: 'composition',
+    questionCount: 8,
+    source: {
+      label: 'Brok UI open registry',
+      url: 'https://brokui.dev/r/open/registry.json',
+      license: 'MIT',
+      note: 'Issue #18 spikeとして、既存のBrok由来layout previewを再利用し、正式名称ではなく構造説明を答える形式にした8件です。',
+    },
+    loadQuestions: async () => (await import('./compositionQuestions')).COMPOSITION_SPIKE_QUESTIONS,
+  },
+  {
     id: 'generated200-layout',
     title: 'PR #7 レイアウト命名問題',
     kind: 'naming',
@@ -199,10 +212,14 @@ export const QUESTION_COLLECTIONS: QuizQuestionCollectionDefinition[] = [
 export const ENABLED_NAMING_QUESTION_COUNT = QUESTION_COLLECTIONS.filter(
   (collection) => collection.kind === 'naming',
 ).reduce((total, collection) => total + collection.questionCount, 0);
+export const ENABLED_COMPOSITION_QUESTION_COUNT = QUESTION_COLLECTIONS.filter(
+  (collection) => collection.kind === 'composition',
+).reduce((total, collection) => total + collection.questionCount, 0);
 export const ENABLED_DIFF_QUESTION_COUNT = QUESTION_COLLECTIONS.filter(
   (collection) => collection.kind === 'diff',
 ).reduce((total, collection) => total + collection.questionCount, 0);
-export const ENABLED_QUESTION_COUNT = ENABLED_NAMING_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT;
+export const ENABLED_QUESTION_COUNT =
+  ENABLED_NAMING_QUESTION_COUNT + ENABLED_COMPOSITION_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT;
 
 export function questionCollectionsForMode(mode: QuizMode): QuizQuestionCollectionDefinition[] {
   return mode === 'mixed'

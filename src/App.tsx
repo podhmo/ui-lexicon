@@ -8,6 +8,7 @@ import { QuizScreen } from './components/QuizScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { StartScreen } from './components/StartScreen';
 import {
+  ENABLED_COMPOSITION_QUESTION_COUNT,
   ENABLED_DIFF_QUESTION_COUNT,
   ENABLED_NAMING_QUESTION_COUNT,
   loadQuestionsForCollections,
@@ -101,7 +102,10 @@ function loadPreferences(): QuizPreferences {
     if (!raw) return { mode: 'mixed', count: 10 };
     const parsed = JSON.parse(raw) as Partial<QuizPreferences>;
     const mode: QuizMode =
-      parsed.mode === 'naming' || parsed.mode === 'diff' || parsed.mode === 'mixed'
+      parsed.mode === 'naming' ||
+      parsed.mode === 'composition' ||
+      parsed.mode === 'diff' ||
+      parsed.mode === 'mixed'
         ? parsed.mode
         : 'mixed';
     const count: QuizCount =
@@ -269,7 +273,7 @@ export default function App() {
 
         {screen === 'start' && (
           <span className="text-xs text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
-            全{ENABLED_NAMING_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT}問
+            全{ENABLED_NAMING_QUESTION_COUNT + ENABLED_COMPOSITION_QUESTION_COUNT + ENABLED_DIFF_QUESTION_COUNT}問
           </span>
         )}
       </header>
@@ -279,6 +283,7 @@ export default function App() {
           mode={mode}
           count={count}
           totalNaming={ENABLED_NAMING_QUESTION_COUNT}
+          totalComposition={ENABLED_COMPOSITION_QUESTION_COUNT}
           totalDiff={ENABLED_DIFF_QUESTION_COUNT}
           isStarting={isStarting}
           startError={startError}
