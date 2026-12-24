@@ -119,6 +119,10 @@ borderlineへ退避するもの:
 
 この切り分けにより、filter ONはかなり保守的になる。欠点は、`Link-in-Bio` のように実際には有用な語も学べないこと、AI UI語彙のような新しい実務語が薄くなることである。ただし現状の目的は純粋性なので、まずunder-inclusiveに倒し、後からpromoteする方が安全と判断した。
 
+重要な制約として、このアプリはユーザーがUI用語を学ぶためのものなので、ユーザー本人はcanonical性の判定者になれない。知識があれば判定できるが、その知識があるなら学習対象として必要ないためである。したがって、今後のpromote/dropはユーザーの直感や既知感へ依存せず、外部証拠で判定する必要がある。ユーザーが決めるのは個別語の正誤ではなく、「どの程度厳密な証拠を要求するか」「場面依存語を別filterで学ぶか」という利用方針に限定すべきである。
+
+今後の判定手順は、次のような証拠階層が妥当と考える。第1に、Web platform、WAI-ARIA APG、主要なOS/design system、複数の独立したdesign systemで同じ概念名が使われる語をcanonical候補とする。第2に、単一productや特定領域で強く使われる語はcanonicalではなくcontextualな語彙として扱う。第3に、説明文としては通じるが独立した名前として繰り返し使われないものはcompound/scene-variantへ寄せる。この階層なら、学習者本人が正解語を知らなくても判定できる。
+
 却下した案:
 
 - attestedな語はすべてcanonicalへ残す — 場面依存語や新興語まで純粋な汎用UI語彙として学習させてしまうため
@@ -136,9 +140,9 @@ borderlineへ退避するもの:
 
 未決定の論点:
 
-- borderline 37件のうち、どれをcanonicalへpromoteし、どれをcompound/scene-variantとして扱うか
-- AI UI語彙を別collection・別filterにするか
-- 俗称でも学習価値が高い語（例: `Fat Footer`）をcanonicalへ戻すか
-- design system限定語（例: `Cascader` / `Transfer List`）を「UI用語」に含める範囲
+- borderline 37件を、外部証拠階層に沿ってcanonical / contextual / compound / scene-variantへ再判定すること
+- canonical性の判定ではなく、product方針としてどの証拠階層まで `naming` に含めるか
+- AI UI語彙や場面依存語を別collection・別filterにするか
+- 俗称でも学習価値が高い語（例: `Fat Footer`）をcanonicalとは別の学習対象にするか
 
 未決定事項は `docs/open-questions.md` の `naming-canonicality-curation-policy` へ、全件台帳の残作業は `TODO.md` のcanonicality entryへ振り分けた。
