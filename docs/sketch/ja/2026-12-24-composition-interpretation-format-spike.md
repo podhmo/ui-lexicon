@@ -234,11 +234,14 @@ spikeでは最小変更として `kind: composition` を足し、preview参照�
 
 ### 実装作業
 
- actionableなものは `TODO.md` に送る。
+現時点でactionableなものは `TODO.md` に送った。
 
 - `naming` 正解語彙のcanonicality ledgerを作り、少なくともBrok由来200件をcurateする
-- 構造理解を正式化する場合、schema分離を実装する
-- 8問のspikeを超えて正式採用する場合、Brok metadataから構造理解問題を量産する生成・review手順を作る
+
+次は未決定事項の解決後に `TODO.md` 化する。
+
+- 構造理解を正式化する場合のschema分離
+- 8問のspikeを超えて正式採用する場合の、Brok metadataから構造理解問題を量産する生成・review手順
 
 ### spike自体の限界
 
